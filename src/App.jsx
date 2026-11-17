@@ -1,0 +1,1083 @@
+import React, { useState, useEffect } from 'react';
+import { supabase, isSupabaseConfigured } from './lib/supabaseClient';
+
+// Data Awal Master Produk (Fallback jika koneksi belum ada)
+const DEFAULT_PRODUCTS = [
+  { id: '1', product_code: 'KSM-BFW-01', product_name: 'Brightening Facial Wash 100ml', packaging_type: 'Tube 100ml' },
+  { id: '2', product_code: 'KSM-DCR-30', product_name: 'UV Glow Day Cream SPF 30', packaging_type: 'Pot 50g' },
+  { id: '3', product_code: 'KSM-TNG-15', product_name: 'Clarifying Toner Glow 150ml', packaging_type: 'Botol 150ml' },
+  { id: '4', product_code: 'KSM-SRM-21', product_name: 'Niacinamide Barrier Serum 30ml', packaging_type: 'Dropper 30ml' },
+];
+
+// Data Awal Baris Verifikasi (Demo awal sesuai formulir asli)
+const INITIAL_ROWS = [
+  {
+    id: 'row-1',
+    row_number: 1,
+    time: '08:30',
+    product_name: 'Brightening Facial Wash 100ml',
+    sku: 'KSM-BFW-01',
+    batch_number: 'FC-26-11',
+    qc_analysis_number: 'QC-1092',
+    qa_release_date: '15/11/2026',
+    checks: [true, true, true, true, true, true, true, true],
+    checker_name: 'Rian Pratama',
+    checker_time: '08:35 WIB',
+    spv_name: 'Budi Santoso',
+    spv_time: '08:40 WIB',
+    apj_name: 'apt. Siti Rahma',
+    apj_time: '08:45 WIB',
+    apj_sipa: '19890412/SIPA_32.73/2021/2045',
+    row_status: 'APJ_APPROVED',
+    discrepancy_notes: ''
+  },
+  {
+    id: 'row-2',
+    row_number: 2,
+    time: '09:05',
+    product_name: 'UV Glow Day Cream SPF 30',
+    sku: 'KSM-DCR-30',
+    batch_number: 'DC-26-04',
+    qc_analysis_number: 'QC-1099',
+    qa_release_date: '16/11/2026',
+    checks: [true, true, true, true, true, true, true, true],
+    checker_name: 'Rian Pratama',
+    checker_time: '09:10 WIB',
+    spv_name: 'Budi Santoso',
+    spv_time: '09:15 WIB',
+    apj_name: '',
+    apj_time: '',
+    apj_sipa: '',
+    row_status: 'SPV_VERIFIED',
+    discrepancy_notes: ''
+  },
+  {
+    id: 'row-3',
+    row_number: 3,
+    time: '09:12',
+    product_name: 'Clarifying Toner Glow 150ml',
+    sku: 'KSM-TNG-15',
+    batch_number: 'TG-26-08',
+    qc_analysis_number: 'QC-1102',
+    qa_release_date: '16/11/2026',
+    checks: [true, true, false, true, true, true, true, true], // Poin 3 TS
+    checker_name: 'Rian Pratama',
+    checker_time: '09:14 WIB',
+    spv_name: '',
+    spv_time: '',
+    apj_name: '',
+    apj_time: '',
+    apj_sipa: '',
+    row_status: 'REJECTED',
+    discrepancy_notes: 'Poin 3: Seal pelindung luar bocor/rusak saat inspeksi fisik.'
+  },
+  {
+    id: 'row-4',
+    row_number: 4,
+    time: '09:30',
+    product_name: 'Niacinamide Barrier Serum 30ml',
+    sku: 'KSM-SRM-21',
+    batch_number: 'SR-26-21',
+    qc_analysis_number: 'QC-1108',
+    qa_release_date: '16/11/2026',
+    checks: [true, true, true, true, true, true, true, true],
+    checker_name: 'Rian Pratama',
+    checker_time: '09:32 WIB',
+    spv_name: '',
+    spv_time: '',
+    apj_name: '',
+    apj_time: '',
+    apj_sipa: '',
+    row_status: 'SUBMITTED',
+    discrepancy_notes: ''
+  }
+];
+
+export default function App() {
+  // State Peran Aktif Pengguna
+  const [activeRole, setActiveRole] = useState('checker'); // 'checker' | 'supervisor' | 'apj'
+
+  // State Data
+  const [products, setProducts] = useState(DEFAULT_PRODUCTS);
+  const [rows, setRows] = useState(INITIAL_ROWS);
+  const [filterStatus, setFilterStatus] = useState('ALL');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // State Form Checker Baru
+  const [selectedProductId, setSelectedProductId] = useState(DEFAULT_PRODUCTS[0]?.id || '');
+  const [batchNumber, setBatchNumber] = useState('');
+  const [qcAnalysisNumber, setQcAnalysisNumber] = useState('');
+  const [qaReleaseDate, setQaReleaseDate] = useState(new Date().toISOString().split('T')[0]);
+  const [discrepancyNotes, setDiscrepancyNotes] = useState('');
+  
+  // 8 Parameter Fisik (null = Netral/Belum dipilih - Opsi A, true = S, false = TS)
+  const [checks, setChecks] = useState([null, null, null, null, null, null, null, null]);
+
+  // Log Audit Trail
+  const [auditLogs, setAuditLogs] = useState([
+    {
+      id: 'log-1',
+      time: '09:32 WIB',
+      user: 'Checker Rian Pratama',
+      action: 'mengunggah formulir verifikasi fisik untuk Bets SR-26-21 (Barrier Serum 30ml).',
+      badge: 'Diteruskan ke SPV',
+      theme: 'blue'
+    },
+    {
+      id: 'log-2',
+      time: '09:15 WIB',
+      user: 'Supervisor Budi Santoso',
+      action: 'menyelesaikan tinjauan baris Bets DC-26-04 (Day Cream 50g) dan menaikkan ke antrean APJ.',
+      badge: 'Verifikasi SPV Lulus',
+      theme: 'peach'
+    },
+    {
+      id: 'log-3',
+      time: '09:14 WIB',
+      user: 'PERINGATAN DEVIASI (Checker Rian Pratama)',
+      action: 'mencatat ketidaksesuaian pada Bets TG-26-08 (Poin 3: Seal pelindung luar bocor).',
+      badge: 'HOLD KARANTINA',
+      theme: 'rose'
+    },
+    {
+      id: 'log-4',
+      time: '08:45 WIB',
+      user: 'APJ apt. Siti Rahma, S.Farm.',
+      action: 'menyematkan stempel otorisasi digital rilis batch resmi untuk Bets FC-26-11 (Facial Wash).',
+      badge: 'SIPA: 19890412/SIPA_32.73/2021/2045',
+      theme: 'mint'
+    }
+  ]);
+
+  // Muat data master produk dari Supabase jika terhubung
+  useEffect(() => {
+    async function fetchMasterProducts() {
+      if (isSupabaseConfigured && supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('master_products')
+            .select('*')
+            .eq('is_active', true);
+          if (!error && data && data.length > 0) {
+            setProducts(data);
+            setSelectedProductId(data[0].id);
+          }
+        } catch (err) {
+          console.warn('Gagal memuat master produk dari Supabase:', err);
+        }
+      }
+    }
+    fetchMasterProducts();
+  }, []);
+
+  // Handler Tombol Checklist 8-Poin (Opsi A)
+  const handleCheckToggle = (index, value) => {
+    const newChecks = [...checks];
+    newChecks[index] = value;
+    setChecks(newChecks);
+  };
+
+  // Jalan pintas untuk Checker: Tandai Semua Sesuai setelah cek fisik
+  const handlePassAllChecks = () => {
+    setChecks([true, true, true, true, true, true, true, true]);
+  };
+
+  // Cek apakah ada nilai TS di 8 parameter
+  const hasDiscrepancy = checks.some(c => c === false);
+  const isAllChecked = checks.every(c => c !== null);
+
+  // Submit Form Checker
+  const handleAddRow = (e) => {
+    e.preventDefault();
+    if (!batchNumber || !qcAnalysisNumber) {
+      alert('Mohon isi Nomor Bets dan No. Analisa QC terlebih dahulu!');
+      return;
+    }
+    if (!isAllChecked) {
+      alert('Sesuai SOP Mutu (Opsi A): Seluruh 8 Parameter Pemeriksaan Fisik wajib diverifikasi (S atau TS) sebelum diserahkan ke SPV!');
+      return;
+    }
+    if (hasDiscrepancy && !discrepancyNotes.trim()) {
+      alert('PENTING: Terdapat parameter Tidak Sesuai (TS). Harap cantumkan alasan temuan pada kolom catatan!');
+      return;
+    }
+
+    const selectedProduct = products.find(p => p.id === selectedProductId) || products[0];
+    const newRowId = `row-${Date.now()}`;
+    const nowTimeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+    const newRow = {
+      id: newRowId,
+      row_number: rows.length + 1,
+      time: nowTimeStr,
+      product_name: selectedProduct.product_name,
+      sku: selectedProduct.product_code || 'SKU-KSM',
+      batch_number: batchNumber.toUpperCase(),
+      qc_analysis_number: qcAnalysisNumber.toUpperCase(),
+      qa_release_date: qaReleaseDate,
+      checks: [...checks],
+      checker_name: 'Rian Pratama',
+      checker_time: nowTimeStr,
+      spv_name: '',
+      spv_time: '',
+      apj_name: '',
+      apj_time: '',
+      apj_sipa: '',
+      row_status: hasDiscrepancy ? 'REJECTED' : 'SUBMITTED',
+      discrepancy_notes: discrepancyNotes
+    };
+
+    setRows([newRow, ...rows]);
+
+    // Tambah Log Audit
+    const newAudit = {
+      id: `log-${Date.now()}`,
+      time: nowTimeStr,
+      user: hasDiscrepancy ? 'PERINGATAN DEVIASI (Checker Rian Pratama)' : 'Checker Rian Pratama',
+      action: hasDiscrepancy
+        ? `menemukan ketidaksesuaian pada Bets ${batchNumber.toUpperCase()} (${selectedProduct.product_name}). Otomatis masuk status KARANTINA.`
+        : `menyelesaikan verifikasi fisik Bets ${batchNumber.toUpperCase()} (${selectedProduct.product_name}) dan meneruskan ke antrean SPV.`,
+      badge: hasDiscrepancy ? 'HOLD KARANTINA' : 'Diteruskan ke SPV',
+      theme: hasDiscrepancy ? 'rose' : 'blue'
+    };
+    setAuditLogs([newAudit, ...auditLogs]);
+
+    // Reset Form
+    setBatchNumber('');
+    setQcAnalysisNumber('');
+    setDiscrepancyNotes('');
+    setChecks([null, null, null, null, null, null, null, null]);
+  };
+
+  // Handler Paraf SPV (1-Klik)
+  const handleSpvApprove = (rowId) => {
+    const nowTimeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    setRows(rows.map(row => {
+      if (row.id === rowId) {
+        return {
+          ...row,
+          spv_name: 'Budi Santoso',
+          spv_time: nowTimeStr,
+          row_status: 'SPV_VERIFIED'
+        };
+      }
+      return row;
+    }));
+
+    const targetRow = rows.find(r => r.id === rowId);
+    const newAudit = {
+      id: `log-${Date.now()}`,
+      time: nowTimeStr,
+      user: 'Supervisor Budi Santoso',
+      action: `telah memverifikasi dan membubuhkan paraf digital untuk Bets ${targetRow?.batch_number}. Diteruskan ke APJ.`,
+      badge: 'Verifikasi SPV Lulus',
+      theme: 'peach'
+    };
+    setAuditLogs([newAudit, ...auditLogs]);
+  };
+
+  // Handler Otorisasi Rilis APJ (1-Klik Resmi)
+  const handleApjApprove = (rowId) => {
+    const nowTimeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    setRows(rows.map(row => {
+      if (row.id === rowId) {
+        return {
+          ...row,
+          apj_name: 'apt. Siti Rahma, S.Farm.',
+          apj_time: nowTimeStr,
+          apj_sipa: '19890412/SIPA_32.73/2021/2045',
+          row_status: 'APJ_APPROVED'
+        };
+      }
+      return row;
+    }));
+
+    const targetRow = rows.find(r => r.id === rowId);
+    const newAudit = {
+      id: `log-${Date.now()}`,
+      time: nowTimeStr,
+      user: 'APJ apt. Siti Rahma, S.Farm.',
+      action: `menyematkan otorisasi rilis resmi pengeluaran barang jadi untuk Bets ${targetRow?.batch_number} (${targetRow?.product_name}).`,
+      badge: 'RELEASED (SIAP KIRIM)',
+      theme: 'mint'
+    };
+    setAuditLogs([newAudit, ...auditLogs]);
+  };
+
+  // Perhitungan KPI
+  const countTotal = rows.length;
+  const countWaitingSpv = rows.filter(r => r.row_status === 'SUBMITTED').length;
+  const countWaitingApj = rows.filter(r => r.row_status === 'SPV_VERIFIED').length;
+  const countApproved = rows.filter(r => r.row_status === 'APJ_APPROVED').length;
+  const countRejected = rows.filter(r => r.row_status === 'REJECTED').length;
+  const readinessPercent = countTotal > 0 ? Math.round((countApproved / countTotal) * 100) : 0;
+
+  // Filter Baris Tabel
+  const filteredRows = rows.filter(row => {
+    const matchesSearch = row.product_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          row.batch_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          row.qc_analysis_number.toLowerCase().includes(searchTerm.toLowerCase());
+    if (!matchesSearch) return false;
+
+    if (filterStatus === 'WAITING_SPV') return row.row_status === 'SUBMITTED';
+    if (filterStatus === 'WAITING_APJ') return row.row_status === 'SPV_VERIFIED';
+    if (filterStatus === 'RELEASED') return row.row_status === 'APJ_APPROVED';
+    if (filterStatus === 'REJECTED') return row.row_status === 'REJECTED';
+    return true;
+  });
+
+  return (
+    <div className="bg-[#F6F8FC] text-soft-text-main antialiased min-h-screen flex flex-col font-['Plus_Jakarta_Sans']">
+      
+      {/* ====================================================================
+          TOP APP / ERP HEADER BAR
+         ==================================================================== */}
+      <header className="w-full bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-[#EDF1F7] px-6 lg:px-10 py-3.5 flex items-center justify-between shadow-soft">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-pastel-mint flex items-center justify-center shadow-sm">
+            <span className="material-symbols-outlined text-pastel-mint-dark text-[26px]">precision_manufacturing</span>
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xl font-bold tracking-tight text-soft-text-main">ERP Gudang</span>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pastel-mint text-pastel-mint-dark">CPKB Rilis</span>
+              {isSupabaseConfigured ? (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F8F0] text-pastel-mint-dark border border-[#C6EBD7]">
+                  ● Supabase Terhubung
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF5E5] text-[#A66300] border border-[#FDE3B2]">
+                  ○ Mode Standalone
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-soft-text-muted font-medium">Sistem Verifikasi &amp; Staging Pengiriman Kosmetik</p>
+          </div>
+        </div>
+
+        {/* Right Header Utilities: Jam Realtime & Role Switcher */}
+        <div className="flex items-center gap-3 sm:gap-5">
+          <div className="hidden md:flex items-center gap-2 bg-[#F6F8FC] px-3.5 py-2 rounded-2xl border border-soft-border">
+            <span className="material-symbols-outlined text-soft-text-muted text-[18px]">schedule</span>
+            <span className="text-xs font-semibold text-soft-text-main font-mono">17 Nov 2026 • 14:32:08 WIB</span>
+          </div>
+
+          <div className="flex items-center gap-3 bg-white pl-2 pr-4 py-1.5 rounded-2xl border border-soft-border shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-pastel-lilac flex items-center justify-center text-pastel-lilac-dark">
+              <span className="material-symbols-outlined text-[22px]">person</span>
+            </div>
+            <div className="flex flex-col text-left">
+              <span className="text-[10px] text-soft-text-muted font-bold uppercase tracking-wider">Peran Aktif</span>
+              <select
+                value={activeRole}
+                onChange={(e) => setActiveRole(e.target.value)}
+                className="bg-transparent text-xs font-bold text-soft-text-main border-none p-0 pr-4 focus:ring-0 cursor-pointer"
+              >
+                <option value="checker">Checker: Rian Pratama (CHK-092)</option>
+                <option value="supervisor">Supervisor: Budi Santoso</option>
+                <option value="apj">APJ: apt. Siti Rahma, S.Farm.</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ====================================================================
+          MAIN CONTAINER (SIDEBAR + 5 BENTO SECTIONS)
+         ==================================================================== */}
+      <div className="flex flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-6">
+        
+        {/* SIDEBAR OPERASIONAL */}
+        <aside className="hidden xl:flex flex-col w-64 shrink-0 gap-6">
+          <div className="bg-white rounded-3xl p-5 shadow-soft border border-soft-border flex flex-col gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted px-3 mb-1">Modul Operasional</span>
+            <nav className="flex flex-col gap-1.5">
+              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-pastel-mint text-pastel-mint-dark font-semibold transition-all">
+                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
+                  <span className="material-symbols-outlined text-[18px] text-pastel-mint-dark">fact_check</span>
+                </div>
+                <span className="text-sm">Pre-Dispatch</span>
+              </a>
+              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-pastel-blue hover:text-pastel-blue-dark transition-all font-medium">
+                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
+                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">inventory_2</span>
+                </div>
+                <span className="text-sm">Antrean Batch</span>
+              </a>
+              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-pastel-peach hover:text-pastel-peach-dark transition-all font-medium">
+                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
+                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">scale</span>
+                </div>
+                <span className="text-sm">Timbangan</span>
+              </a>
+              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-pastel-rose hover:text-pastel-rose-dark transition-all font-medium">
+                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
+                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">rule_folder</span>
+                </div>
+                <span className="text-sm">Karantina</span>
+              </a>
+              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-pastel-lilac hover:text-pastel-lilac-dark transition-all font-medium">
+                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
+                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">verified</span>
+                </div>
+                <span className="text-sm">Validasi CoA Lab</span>
+              </a>
+              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-[#F3F4F6] hover:text-soft-text-main transition-all font-medium">
+                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
+                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">history_edu</span>
+                </div>
+                <span className="text-sm">Log Jejak Audit</span>
+              </a>
+            </nav>
+          </div>
+
+          <div className="bg-pastel-blue rounded-3xl p-5 shadow-soft border border-[#DCEBF8] flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shadow-sm text-pastel-blue-dark">
+                <span className="material-symbols-outlined text-[20px]">warehouse</span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-pastel-mint-dark shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-pastel-mint-dark"></span> ONLINE
+              </span>
+            </div>
+            <div>
+              <h4 className="text-xs uppercase font-bold text-pastel-blue-dark tracking-wide">Terminal-04 Active</h4>
+              <p className="text-xs text-soft-text-muted mt-0.5">Zone 3B - Staging Finish Bay</p>
+            </div>
+          </div>
+        </aside>
+
+        {/* MAIN DASHBOARD CONTENT */}
+        <main className="flex-1 flex flex-col gap-6">
+          
+          {/* ====================================================================
+              BENTO 1: HEADER & STATUS UTAMA (Powder Blue Soft Card)
+             ==================================================================== */}
+          <section className="bg-pastel-blue/60 border border-[#DDEAF6] rounded-3xl p-6 lg:p-7 shadow-soft">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="flex items-start sm:items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-sm text-pastel-blue-dark shrink-0">
+                  <span className="material-symbols-outlined text-[30px]">verified_user</span>
+                </div>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <h1 className="text-xl lg:text-2xl font-extrabold text-soft-text-main tracking-tight">
+                      Finished Goods Pre-Dispatch Verification
+                    </h1>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-pastel-mint text-pastel-mint-dark shadow-xs">
+                      <span className="w-2 h-2 rounded-full bg-pastel-mint-dark animate-pulse"></span>
+                      OPEN - AKTIF
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 sm:gap-4 flex-wrap text-xs text-soft-text-muted font-medium mt-2">
+                    <span className="bg-white/80 px-2.5 py-1 rounded-xl text-soft-text-main border border-[#E3EDF7]">
+                      No. Dok: <strong className="text-pastel-blue-dark font-mono">LOG-KSM-20261117-001</strong>
+                    </span>
+                    <span className="bg-white/80 px-2.5 py-1 rounded-xl text-soft-text-main border border-[#E3EDF7]">
+                      SOP Ref: <strong className="font-mono text-soft-text-main">003.00/0002/GDG/K</strong>
+                    </span>
+                    <span className="bg-white/80 px-2.5 py-1 rounded-xl text-soft-text-main border border-[#E3EDF7]">
+                      Tanggal: <strong>17 Nov 2026 (Shift 1)</strong>
+                    </span>
+                    <span className="bg-white/80 px-2.5 py-1 rounded-xl text-soft-text-main border border-[#E3EDF7]">
+                      Area: <strong>Staging Bay 04 - Clean Zone B</strong>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-white/90 text-soft-text-main font-semibold text-xs transition-all shadow-sm border border-[#DDEAF6]"
+                >
+                  <div className="w-6 h-6 rounded-lg bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
+                    <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                  </div>
+                  <span>Ekspor Berita Acara</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => alert('Label Staging Gudang Siap Dicetak ke Printer Zebra Barcode.')}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-white/90 text-soft-text-main font-semibold text-xs transition-all shadow-sm border border-[#DDEAF6]"
+                >
+                  <div className="w-6 h-6 rounded-lg bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
+                    <span className="material-symbols-outlined text-[16px]">print</span>
+                  </div>
+                  <span>Cetak Label Staging</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* TWO-COLUMN BENTO: FORM CHECKER (Pastel Mint) & KPI/OTORITAS (Lilac & Peach) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            {/* ====================================================================
+                BENTO 2: FORM INPUT VERIFIKASI FISIK (Pastel Mint, 7 Kolom)
+               ==================================================================== */}
+            <section className="lg:col-span-7 bg-pastel-mint/50 border border-[#D5EBDC] rounded-3xl p-6 lg:p-7 shadow-soft flex flex-col justify-between">
+              <form onSubmit={handleAddRow} className="flex flex-col gap-5">
+                <div className="flex items-center justify-between bg-white/80 backdrop-blur-sm p-3.5 rounded-2xl border border-[#D6EADA] shadow-xs">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-pastel-mint flex items-center justify-center text-pastel-mint-dark shadow-xs">
+                      <span className="material-symbols-outlined text-[22px]">assignment_turned_in</span>
+                    </div>
+                    <div>
+                      <h2 className="text-base font-bold text-soft-text-main">Form Input Verifikasi Fisik</h2>
+                      <p className="text-xs text-soft-text-muted font-medium">Petugas Checker: Rian Pratama (CHK-092)</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handlePassAllChecks}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pastel-mint text-pastel-mint-dark text-xs font-bold border border-[#C5E8CF] hover:bg-white transition"
+                    title="Jalan pintas: Setujui semua jika fisik produk sempurna"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">done_all</span>
+                    <span>Tandai Semua Sesuai</span>
+                  </button>
+                </div>
+
+                {/* Metadata Fields */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">Pilih Nama Produk</label>
+                    <select
+                      value={selectedProductId}
+                      onChange={(e) => setSelectedProductId(e.target.value)}
+                      className="w-full text-sm font-semibold text-soft-text-main border-none p-0 focus:ring-0 bg-transparent cursor-pointer"
+                    >
+                      {products.map(p => (
+                        <option key={p.id} value={p.id}>
+                          {p.product_name} ({p.packaging_type || 'Kemasan'})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">Nomor Bets</label>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pastel-mint text-pastel-mint-dark">WAJIB</span>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Contoh: FC-2026-11B"
+                      value={batchNumber}
+                      onChange={(e) => setBatchNumber(e.target.value)}
+                      className="w-full text-sm font-bold font-mono text-soft-text-main border-none p-0 focus:ring-0 bg-transparent"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">No. Analisa QC (CoA)</label>
+                    <input
+                      type="text"
+                      placeholder="Contoh: QC/KSM/26/1105"
+                      value={qcAnalysisNumber}
+                      onChange={(e) => setQcAnalysisNumber(e.target.value)}
+                      className="w-full text-sm font-semibold font-mono text-soft-text-main border-none p-0 focus:ring-0 bg-transparent"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">Tanggal Lulus QA Rilis</label>
+                    <input
+                      type="date"
+                      value={qaReleaseDate}
+                      onChange={(e) => setQaReleaseDate(e.target.value)}
+                      className="w-full text-sm font-semibold font-mono text-soft-text-main border-none p-0 focus:ring-0 bg-transparent"
+                    />
+                  </div>
+                </div>
+
+                {/* 8 Parameter Fisik (Keputusan Opsi A: Netral secara default) */}
+                <div className="flex flex-col gap-2 mt-1">
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-xs font-bold uppercase tracking-wide text-soft-text-main">8 Matriks Parameter Verifikasi CPKB</span>
+                    <span className="text-[11px] text-pastel-mint-dark font-semibold bg-white/70 px-2 py-0.5 rounded-full border border-[#D5EBDC]">
+                      OPSI A: WAJIB DIPERIKSA
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {[
+                      { title: '1. Kemasan & Labeling', sub: 'Kerapian shrink & stiker' },
+                      { title: '2. Nomor Bets & Exp Date', sub: 'Cetak inkjet tajam & jelas' },
+                      { title: '3. Belum Kadaluarsa', sub: 'Masa simpan aman & valid' },
+                      { title: '4. Kesesuaian No QC', sub: 'Sesuai arsip lab QC' },
+                      { title: '5. Stempel QA Release', sub: 'Stempel hijau pada label' },
+                      { title: '6. Bebas Karantina', sub: 'Tidak ada label kuning hold' },
+                      { title: '7. Bebas Fisik Reject', sub: 'Karton bersih tanpa cacat' },
+                      { title: '8. Catatan Release QA', sub: 'Status tercatat released' },
+                    ].map((item, idx) => (
+                      <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-white border border-soft-border shadow-xs">
+                        <div className="flex flex-col pr-2">
+                          <span className="text-xs font-bold text-soft-text-main">{item.title}</span>
+                          <span className="text-[11px] text-soft-text-muted">{item.sub}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleCheckToggle(idx, true)}
+                            className={`h-9 px-3 rounded-xl font-mono text-xs font-bold inline-flex items-center gap-1 transition ${
+                              checks[idx] === true
+                                ? 'bg-pastel-mint text-pastel-mint-dark border border-[#C5E8CF] shadow-xs'
+                                : 'bg-[#F6F8FC] text-soft-text-muted hover:bg-pastel-mint hover:text-pastel-mint-dark'
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-[16px]">check</span>S
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCheckToggle(idx, false)}
+                            className={`h-9 px-2.5 rounded-xl font-mono text-xs font-bold inline-flex items-center gap-1 transition ${
+                              checks[idx] === false
+                                ? 'bg-pastel-rose-dark text-white shadow-xs'
+                                : 'bg-[#F6F8FC] text-soft-text-muted hover:bg-pastel-rose hover:text-pastel-rose-dark'
+                            }`}
+                          >
+                            TS
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Kolom Catatan jika ada TS */}
+                {hasDiscrepancy && (
+                  <div className="flex flex-col gap-1.5 bg-pastel-rose p-3.5 rounded-2xl border border-[#FCD5D9]">
+                    <span className="text-xs font-bold text-pastel-rose-dark flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[18px]">warning</span>
+                      Catatan Temuan Ketidaksesuaian (Wajib Diisi):
+                    </span>
+                    <textarea
+                      rows="2"
+                      value={discrepancyNotes}
+                      onChange={(e) => setDiscrepancyNotes(e.target.value)}
+                      placeholder="Jelaskan detail parameter yang tidak sesuai (misal: kemasan bocor, nomor bets pudar)..."
+                      className="w-full text-xs rounded-xl border border-[#FCD5D9] p-2.5 bg-white text-soft-text-main focus:ring-0"
+                    />
+                  </div>
+                )}
+
+                {/* Tombol Simpan */}
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    className="w-full h-12 bg-pastel-mint-dark hover:bg-[#286446] text-white font-bold text-sm rounded-2xl shadow-soft transition-all flex items-center justify-center gap-2"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">draw</span>
+                    <span>Simpan Baris &amp; Kirim ke SPV (Paraf Otomatis Checker)</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            {/* ====================================================================
+                BENTO 3: KPI & STATUS ANTREAN (Lilac & Peach, 5 Kolom)
+               ==================================================================== */}
+            <section className="lg:col-span-5 flex flex-col gap-6">
+              
+              {/* Ringkasan Dispatch Dashboard (Pastel Lilac) */}
+              <div className="bg-pastel-lilac/60 border border-[#E7DEFA] rounded-3xl p-6 shadow-soft flex flex-col gap-5">
+                <div className="flex items-center justify-between pb-1">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shadow-xs text-pastel-lilac-dark">
+                      <span className="material-symbols-outlined text-[20px]">query_stats</span>
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-soft-text-main">Ringkasan Dispatch Hari Ini</h3>
+                      <span className="text-xs text-soft-text-muted">17 NOV 2026 • Realtime Sync</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Grid Metric Badges */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="bg-white p-3.5 rounded-2xl border border-soft-border shadow-xs flex flex-col justify-between">
+                    <div className="w-8 h-8 rounded-xl bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
+                      <span className="material-symbols-outlined text-[18px]">inventory</span>
+                    </div>
+                    <div className="mt-3">
+                      <span className="text-xs text-soft-text-muted block font-medium">Total Diperiksa</span>
+                      <span className="text-lg font-bold text-soft-text-main font-mono">{countTotal} Baris</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-3.5 rounded-2xl border border-soft-border shadow-xs flex flex-col justify-between">
+                    <div className="w-8 h-8 rounded-xl bg-pastel-lilac flex items-center justify-center text-pastel-lilac-dark">
+                      <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
+                    </div>
+                    <div className="mt-3">
+                      <span className="text-xs text-soft-text-muted block font-medium">Menunggu SPV</span>
+                      <span className="text-lg font-bold text-pastel-lilac-dark font-mono">{countWaitingSpv} Baris</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-3.5 rounded-2xl border border-soft-border shadow-xs flex flex-col justify-between">
+                    <div className="w-8 h-8 rounded-xl bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
+                      <span className="material-symbols-outlined text-[18px]">approval</span>
+                    </div>
+                    <div className="mt-3">
+                      <span className="text-xs text-soft-text-muted block font-medium">Menunggu APJ</span>
+                      <span className="text-lg font-bold text-pastel-blue-dark font-mono">{countWaitingApj} Baris</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-pastel-mint p-3.5 rounded-2xl border border-[#D5EBDC] shadow-xs flex flex-col justify-between sm:col-span-2">
+                    <div className="flex items-center justify-between">
+                      <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-pastel-mint-dark">
+                        <span className="material-symbols-outlined text-[18px]">verified</span>
+                      </div>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-pastel-mint-dark">SIAP BERANGKAT</span>
+                    </div>
+                    <div className="mt-2">
+                      <span className="text-lg font-extrabold text-pastel-mint-dark font-mono">{countApproved} Baris Selesai</span>
+                      <p className="text-xs text-pastel-mint-dark/80 font-medium">Tervalidasi Digital APJ Penanggung Jawab</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-pastel-rose p-3.5 rounded-2xl border border-[#FCD5D9] shadow-xs flex flex-col justify-between">
+                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-pastel-rose-dark">
+                      <span className="material-symbols-outlined text-[18px]">report_problem</span>
+                    </div>
+                    <div className="mt-2">
+                      <span className="text-xs text-pastel-rose-dark block font-bold">Deviasi (TS)</span>
+                      <span className="text-lg font-bold text-pastel-rose-dark font-mono">{countRejected} Baris</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Progress Bar */}
+                <div className="bg-white/80 p-4 rounded-2xl border border-[#E7DEFA] flex flex-col gap-2 shadow-xs">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-soft-text-main">Kesiapan Armada Muat</span>
+                    <span className="font-mono font-bold text-pastel-mint-dark">{readinessPercent}% ({countApproved}/{countTotal} Baris)</span>
+                  </div>
+                  <div className="w-full h-3 rounded-full bg-[#EFEFF5] overflow-hidden p-0.5">
+                    <div className="h-full rounded-full bg-pastel-mint-dark transition-all" style={{ width: `${readinessPercent}%` }}></div>
+                  </div>
+                  <span className="text-[10px] text-soft-text-muted text-right font-medium">Sinkronisasi Real-Time</span>
+                </div>
+              </div>
+
+              {/* Otoritas Bertugas (Soft Peach Theme) */}
+              <div className="bg-pastel-peach/60 border border-[#FBEAD4] rounded-3xl p-6 shadow-soft flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-pastel-peach-dark shadow-xs">
+                      <span className="material-symbols-outlined text-[20px]">manage_accounts</span>
+                    </div>
+                    <h3 className="text-base font-bold text-soft-text-main">Otoritas Validasi Bertugas</h3>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#F8E2C4] shadow-xs">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-pastel-peach flex items-center justify-center text-pastel-peach-dark">
+                        <span className="material-symbols-outlined text-[18px]">verified_user</span>
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-soft-text-main">Budi Santoso</h4>
+                        <p className="text-[11px] text-soft-text-muted">Supervisor Staging Gudang</p>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pastel-mint text-pastel-mint-dark">ONLINE</span>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-white border border-[#F8E2C4] shadow-xs flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-pastel-lilac flex items-center justify-center text-pastel-lilac-dark">
+                          <span className="material-symbols-outlined text-[18px]">medical_services</span>
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-bold text-soft-text-main">apt. Siti Rahma, S.Farm.</h4>
+                          <p className="text-[10px] font-semibold text-pastel-lilac-dark uppercase tracking-wider">APJ Penanggung Jawab Teknis</p>
+                        </div>
+                      </div>
+                      <span className="material-symbols-outlined text-pastel-peach-dark text-[20px]">policy</span>
+                    </div>
+                    <div className="bg-pastel-peach/50 px-3 py-1.5 rounded-xl flex items-center justify-between text-xs">
+                      <span className="text-[10px] text-soft-text-muted font-bold uppercase">NO. SIPA BPOM:</span>
+                      <span className="font-mono text-[11px] font-semibold text-soft-text-main">19890412/SIPA_32.73/2021/2045</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* ====================================================================
+              BENTO 4: TABEL LEMBAR VERIFIKASI (Full Width Card)
+             ==================================================================== */}
+          <section className="w-full bg-white rounded-3xl shadow-soft border border-soft-border p-6 lg:p-7 flex flex-col gap-5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2">
+              <div>
+                <h3 className="text-lg font-bold text-soft-text-main">
+                  Lembar Kerja Verifikasi Fisik Produk Jadi Sebelum Pengiriman
+                </h3>
+                <p className="text-xs text-soft-text-muted mt-0.5">
+                  SOP: 003.00/0002/GDG/K • Formulir Resmi Kontrol Mutu Distribusi Kosmetik
+                </p>
+              </div>
+
+              {/* Filter Pills & Search */}
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="inline-flex p-1 rounded-2xl bg-[#F6F8FC] border border-soft-border">
+                  {[
+                    { id: 'ALL', label: `Semua (${countTotal})` },
+                    { id: 'WAITING_SPV', label: `Menunggu SPV (${countWaitingSpv})` },
+                    { id: 'WAITING_APJ', label: `Menunggu APJ (${countWaitingApj})` },
+                    { id: 'RELEASED', label: `Rilis (${countApproved})` },
+                    { id: 'REJECTED', label: `Karantina (${countRejected})` }
+                  ].map(f => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFilterStatus(f.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                        filterStatus === f.id
+                          ? 'bg-white text-soft-text-main font-bold shadow-xs'
+                          : 'text-soft-text-muted hover:text-soft-text-main'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Cari Bets / Produk / QC..."
+                    className="h-10 pl-9 pr-4 rounded-2xl bg-[#F6F8FC] border border-soft-border text-xs text-soft-text-main placeholder-soft-text-muted focus:ring-0 w-48 sm:w-56"
+                  />
+                  <span className="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-soft-text-muted">search</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="w-full overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[#F8FAFD] text-soft-text-muted uppercase text-[11px] font-bold tracking-wider rounded-2xl border-y border-soft-border">
+                    <th className="py-3 px-3.5">No</th>
+                    <th className="py-3 px-3.5">Waktu</th>
+                    <th className="py-3 px-3.5 min-w-[190px]">Nama Produk</th>
+                    <th className="py-3 px-3.5 font-mono">No. Bets</th>
+                    <th className="py-3 px-3.5 font-mono">No. QC</th>
+                    <th className="py-3 px-3.5">Tgl QA</th>
+                    <th className="py-3 px-3.5 text-center min-w-[170px]">8 Checkpoint Fisik</th>
+                    <th className="py-3 px-3.5">Paraf Checker</th>
+                    <th className="py-3 px-3.5">Paraf SPV</th>
+                    <th className="py-3 px-3.5 min-w-[170px]">Paraf APJ</th>
+                    <th className="py-3 px-3.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F4F9]">
+                  {filteredRows.map((row) => (
+                    <tr
+                      key={row.id}
+                      className={`transition-colors ${
+                        row.row_status === 'APJ_APPROVED'
+                          ? 'hover:bg-pastel-mint/30'
+                          : row.row_status === 'REJECTED'
+                          ? 'bg-pastel-rose/40 hover:bg-pastel-rose/60'
+                          : row.row_status === 'SPV_VERIFIED'
+                          ? 'hover:bg-pastel-blue/30'
+                          : 'hover:bg-[#F9FBFE]'
+                      }`}
+                    >
+                      <td className="py-4 px-3.5 font-mono text-soft-text-muted">{String(row.row_number).padStart(2, '0')}</td>
+                      <td className="py-4 px-3.5 font-mono text-soft-text-main">{row.time}</td>
+                      <td className="py-4 px-3.5">
+                        <div className="flex flex-col">
+                          <span className="font-bold text-soft-text-main">{row.product_name}</span>
+                          <span className="text-[11px] text-soft-text-muted">{row.sku}</span>
+                          {row.discrepancy_notes && (
+                            <span className="text-[10px] text-pastel-rose-dark font-semibold mt-0.5">
+                              ⚠️ {row.discrepancy_notes}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-4 px-3.5 font-mono font-bold text-soft-text-main">{row.batch_number}</td>
+                      <td className="py-4 px-3.5 font-mono text-soft-text-muted">{row.qc_analysis_number}</td>
+                      <td className="py-4 px-3.5 font-mono text-soft-text-muted">{row.qa_release_date}</td>
+
+                      {/* 8 Checkpoint Fisik Pills */}
+                      <td className="py-4 px-3.5">
+                        <div className="flex items-center justify-center gap-1">
+                          {row.checks.map((isOk, cIdx) => (
+                            <span
+                              key={cIdx}
+                              title={`Poin ${cIdx + 1}: ${isOk ? 'Sesuai (S)' : 'Tidak Sesuai (TS)'}`}
+                              className={`w-5 h-5 rounded-full font-mono text-[10px] flex items-center justify-center font-bold ${
+                                isOk
+                                  ? 'bg-pastel-mint text-pastel-mint-dark'
+                                  : 'bg-pastel-rose-dark text-white ring-2 ring-pastel-rose-dark/30'
+                              }`}
+                            >
+                              {isOk ? 'S' : 'TS'}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+
+                      {/* Paraf Checker */}
+                      <td className="py-4 px-3.5">
+                        <div className="flex flex-col">
+                          <span className="font-medium text-soft-text-main">{row.checker_name}</span>
+                          <span className="font-mono text-[10px] text-soft-text-muted">{row.checker_time}</span>
+                        </div>
+                      </td>
+
+                      {/* Paraf SPV */}
+                      <td className="py-4 px-3.5">
+                        {row.spv_name ? (
+                          <div className="flex flex-col">
+                            <span className="font-medium text-soft-text-main">{row.spv_name}</span>
+                            <span className="font-mono text-[10px] text-soft-text-muted">{row.spv_time}</span>
+                          </div>
+                        ) : activeRole === 'supervisor' && row.row_status === 'SUBMITTED' ? (
+                          <button
+                            type="button"
+                            onClick={() => handleSpvApprove(row.id)}
+                            className="h-8 px-3 rounded-xl bg-pastel-lilac-dark text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs hover:bg-[#58467A] transition"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">done_all</span>
+                            <span>Paraf SPV (1-Klik)</span>
+                          </button>
+                        ) : (
+                          <span className="text-soft-text-muted text-[11px] italic">Menunggu SPV</span>
+                        )}
+                      </td>
+
+                      {/* Paraf APJ */}
+                      <td className="py-4 px-3.5">
+                        {row.apj_name ? (
+                          <div className="bg-pastel-mint px-2.5 py-1.5 rounded-xl flex items-center gap-2 border border-[#D5EBDC]">
+                            <span className="material-symbols-outlined text-pastel-mint-dark text-[16px]">verified</span>
+                            <div className="flex flex-col leading-tight">
+                              <span className="text-[10px] font-bold text-pastel-mint-dark">APPROVED APJ</span>
+                              <span className="font-mono text-[9px] text-pastel-mint-dark">{row.apj_name} ({row.apj_time})</span>
+                            </div>
+                          </div>
+                        ) : row.row_status === 'REJECTED' ? (
+                          <span className="text-pastel-rose-dark font-bold text-[11px]">DITAHAN / KARANTINA</span>
+                        ) : activeRole === 'apj' && row.row_status === 'SPV_VERIFIED' ? (
+                          <button
+                            type="button"
+                            onClick={() => handleApjApprove(row.id)}
+                            className="h-8 px-3 rounded-xl bg-pastel-blue-dark text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs hover:bg-[#205185] transition"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">draw</span>
+                            <span>Setujui APJ (1-Klik)</span>
+                          </button>
+                        ) : (
+                          <span className="text-soft-text-muted text-[11px] italic">
+                            {row.row_status === 'SUBMITTED' ? 'Menunggu Verifikasi SPV' : 'Menunggu Otorisasi APJ'}
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Badge Status Baris */}
+                      <td className="py-4 px-3.5">
+                        {row.row_status === 'APJ_APPROVED' && (
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-mint text-pastel-mint-dark">
+                            SIAP RILIS
+                          </span>
+                        )}
+                        {row.row_status === 'SPV_VERIFIED' && (
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-blue text-pastel-blue-dark">
+                            MENUNGGU APJ
+                          </span>
+                        )}
+                        {row.row_status === 'SUBMITTED' && (
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-lilac text-pastel-lilac-dark">
+                            MENUNGGU SPV
+                          </span>
+                        )}
+                        {row.row_status === 'REJECTED' && (
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-rose text-pastel-rose-dark border border-[#FCD5D9]">
+                            KARANTINA
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-soft-border text-soft-text-muted text-xs flex-wrap gap-2">
+              <span className="font-medium">Menampilkan {filteredRows.length} dari {countTotal} Total Baris Verifikasi Bets Hari Ini</span>
+            </div>
+          </section>
+
+          {/* ====================================================================
+              BENTO 5: AUDIT TRAIL & LOG AKTIVITAS (Real-Time WIB)
+             ==================================================================== */}
+          <section className="w-full bg-white rounded-3xl shadow-soft border border-soft-border p-6 lg:p-7 flex flex-col gap-4">
+            <div className="flex items-center justify-between pb-1">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-pastel-blue flex items-center justify-center text-pastel-blue-dark shadow-xs">
+                  <span className="material-symbols-outlined text-[20px]">history</span>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-soft-text-main">Log Aktivitas &amp; Jejak Audit Kepatuhan CPKB (Real-Time WIB)</h3>
+                  <p className="text-xs text-soft-text-muted">Integritas data kepatuhan BPOM teregistrasi otomatis</p>
+                </div>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-pastel-mint text-pastel-mint-dark">
+                <span className="w-2 h-2 rounded-full bg-pastel-mint-dark"></span>
+                <span>Audit Trail Encrypted</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5 mt-2">
+              {auditLogs.map((log) => (
+                <div
+                  key={log.id}
+                  className={`flex items-start gap-3.5 p-3 rounded-2xl transition border ${
+                    log.theme === 'rose'
+                      ? 'bg-pastel-rose/50 border-[#FCD5D9]'
+                      : log.theme === 'peach'
+                      ? 'bg-pastel-peach/40 border-[#FBEAD4]'
+                      : log.theme === 'mint'
+                      ? 'bg-pastel-mint/50 border-[#D5EBDC]'
+                      : 'bg-pastel-blue/40 border-[#E0EEFA]'
+                  }`}
+                >
+                  <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-soft-text-main shadow-xs shrink-0 mt-0.5">
+                    <span className="material-symbols-outlined text-[16px]">
+                      {log.theme === 'rose' ? 'warning' : log.theme === 'mint' ? 'verified' : 'edit_note'}
+                    </span>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-1 text-xs">
+                    <div className="text-soft-text-main">
+                      <span className="font-mono font-bold text-soft-text-main">{log.time}</span> • <span className="font-bold">{log.user}</span> {log.action}
+                    </div>
+                    <span className="text-[11px] font-medium text-soft-text-main shrink-0 bg-white/70 px-2 py-0.5 rounded-lg border border-soft-border">
+                      {log.badge}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}
