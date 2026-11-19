@@ -339,8 +339,8 @@ export default function App() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl font-bold tracking-tight text-soft-text-main">ERP Gudang</span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pastel-mint text-pastel-mint-dark">CPKB Rilis</span>
+              <span className="text-xl font-bold tracking-tight text-soft-text-main">PT. Roi Surya Prima Farma</span>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pastel-mint text-pastel-mint-dark">RSPF</span>
               {isSupabaseConfigured ? (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F8F0] text-pastel-mint-dark border border-[#C6EBD7]">
                   ● Supabase Terhubung
