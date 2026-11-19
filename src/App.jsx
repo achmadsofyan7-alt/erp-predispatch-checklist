@@ -113,6 +113,12 @@ export default function App() {
   // 8 Parameter Fisik (null = Netral/Belum dipilih - Opsi A, true = S, false = TS)
   const [checks, setChecks] = useState([null, null, null, null, null, null, null, null]);
 
+  // State Modal Disposisi Mutu Karantina
+  const [isDispositionModalOpen, setIsDispositionModalOpen] = useState(false);
+  const [selectedDispositionRow, setSelectedDispositionRow] = useState(null);
+  const [dispositionType, setDispositionType] = useState('REWORK');
+  const [dispositionNotes, setDispositionNotes] = useState('');
+
   // Log Audit Trail
   const [auditLogs, setAuditLogs] = useState([
     {
@@ -302,6 +308,54 @@ export default function App() {
       theme: 'mint'
     };
     setAuditLogs([newAudit, ...auditLogs]);
+  };
+
+  // Handler Buka Modal Disposisi Mutu Karantina
+  const handleOpenDisposition = (row) => {
+    setSelectedDispositionRow(row);
+    setDispositionType('REWORK');
+    setDispositionNotes('');
+    setIsDispositionModalOpen(true);
+  };
+
+  // Handler Simpan Berita Acara Disposisi Mutu
+  const handleSaveDisposition = () => {
+    if (!dispositionNotes.trim()) {
+      alert('Mohon cantumkan catatan tindakan koreksi / penanganan disposisi mutu!');
+      return;
+    }
+    const nowTimeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    const signer = activeRole === 'apj' ? 'apt. Siti Rahma, S.Farm. (APJ)' : 'Budi Santoso (Supervisor)';
+
+    const dispositionLabel = 
+      dispositionType === 'REWORK' ? 'KEMAS ULANG (REWORK)' :
+      dispositionType === 'REJECT_DESTROY' ? 'REJECT PEMUSNAHAN' : 'KONSESI QA';
+
+    setRows(rows.map(r => {
+      if (r.id === selectedDispositionRow.id) {
+        return {
+          ...r,
+          disposition_action: dispositionLabel,
+          disposition_notes: dispositionNotes,
+          disposition_by: signer,
+          disposition_time: nowTimeStr
+        };
+      }
+      return r;
+    }));
+
+    // Tambah Catatan ke Audit Trail
+    const newAudit = {
+      id: `log-${Date.now()}`,
+      time: nowTimeStr,
+      user: `${signer} (Disposisi Mutu)`,
+      action: `menerbitkan Berita Acara Disposisi untuk Bets ${selectedDispositionRow.batch_number}: "${dispositionLabel}". Catatan: ${dispositionNotes}`,
+      badge: dispositionLabel,
+      theme: dispositionType === 'REWORK' ? 'peach' : 'rose'
+    };
+    setAuditLogs([newAudit, ...auditLogs]);
+
+    setIsDispositionModalOpen(false);
   };
 
   // Perhitungan KPI
@@ -966,7 +1020,28 @@ export default function App() {
                             </div>
                           </div>
                         ) : row.row_status === 'REJECTED' ? (
-                          <span className="text-pastel-rose-dark font-bold text-[11px]">DITAHAN / KARANTINA</span>
+                          <div className="flex flex-col gap-1 items-start">
+                            <span className="text-pastel-rose-dark font-bold text-[11px] flex items-center gap-1">
+                              <span className="material-symbols-outlined text-[14px]">lock</span>
+                              DITAHAN / KARANTINA
+                            </span>
+                            {/* Tombol Disposisi untuk SPV & APJ */}
+                            {(activeRole === 'supervisor' || activeRole === 'apj') && !row.disposition_action && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenDisposition(row)}
+                                className="h-7 px-2.5 rounded-lg bg-pastel-rose-dark text-white font-semibold text-[10px] inline-flex items-center gap-1 shadow-xs hover:bg-[#972D3E] transition"
+                              >
+                                <span className="material-symbols-outlined text-[13px]">gavel</span>
+                                <span>Disposisi Mutu</span>
+                              </button>
+                            )}
+                            {row.disposition_action && (
+                              <span className="px-2 py-0.5 rounded-md bg-[#FFF0F2] text-pastel-rose-dark font-mono text-[9px] font-bold border border-[#FCD5D9]">
+                                Disposisi: {row.disposition_action}
+                              </span>
+                            )}
+                          </div>
                         ) : activeRole === 'apj' && row.row_status === 'SPV_VERIFIED' ? (
                           <button
                             type="button"
@@ -1002,7 +1077,7 @@ export default function App() {
                         )}
                         {row.row_status === 'REJECTED' && (
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-rose text-pastel-rose-dark border border-[#FCD5D9]">
-                            KARANTINA
+                            {row.disposition_action ? `KARANTINA (${row.disposition_action})` : 'KARANTINA'}
                           </span>
                         )}
                       </td>
@@ -1070,6 +1145,103 @@ export default function App() {
           </section>
         </main>
       </div>
+
+      {/* ====================================================================
+          MODAL DIALOG: DISPOSISI MUTU PRODUK KARANTINA (SOP CPKB / BPOM)
+         ==================================================================== */}
+      {isDispositionModalOpen && selectedDispositionRow && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-lg bg-white rounded-3xl shadow-card-lift border border-[#FCD5D9] p-6 lg:p-7 flex flex-col gap-5">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-soft-border">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-pastel-rose flex items-center justify-center text-pastel-rose-dark shadow-xs">
+                  <span className="material-symbols-outlined text-[22px]">gavel</span>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-soft-text-main">Disposisi Mutu Produk Karantina</h3>
+                  <p className="text-xs text-soft-text-muted">Prosedur Investigasi Deviasi Sesuai CPKB / BPOM</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDispositionModalOpen(false)}
+                className="w-8 h-8 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] flex items-center justify-center text-soft-text-muted transition"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            {/* Product & Deviation Info */}
+            <div className="bg-pastel-rose/50 p-3.5 rounded-2xl border border-[#FCD5D9] flex flex-col gap-1.5 text-xs">
+              <div className="flex justify-between font-bold text-soft-text-main">
+                <span>{selectedDispositionRow.product_name}</span>
+                <span className="font-mono text-pastel-rose-dark">Bets: {selectedDispositionRow.batch_number}</span>
+              </div>
+              <p className="text-[11px] text-pastel-rose-dark font-medium">
+                <strong>Temuan Deviasi:</strong> {selectedDispositionRow.discrepancy_notes || 'Terdapat parameter Tidak Sesuai (TS).'}
+              </p>
+            </div>
+
+            {/* Disposition Form */}
+            <div className="flex flex-col gap-3.5">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                  Keputusan Tindakan Disposisi Mutu
+                </label>
+                <select
+                  value={dispositionType}
+                  onChange={(e) => setDispositionType(e.target.value)}
+                  className="w-full text-xs font-semibold rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0 cursor-pointer"
+                >
+                  <option value="REWORK">1. REWORK / KEMAS ULANG (Kirim ke Bagian Pengemasan untuk ganti kemasan/seal)</option>
+                  <option value="REJECT_DESTROY">2. REJECT MUTLAK (Ajukan Berita Acara Pemusnahan Produk Cacat)</option>
+                  <option value="SPECIAL_CONCESSION">3. SPECIAL CONCESSION (Rilis Bersyarat dengan Persetujuan Tertulis QA)</option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                  Catatan Tindakan Koreksi & Pencegahan (CAPA / Keterangan Penanganan)
+                </label>
+                <textarea
+                  rows="3"
+                  value={dispositionNotes}
+                  onChange={(e) => setDispositionNotes(e.target.value)}
+                  placeholder="Contoh: Seluruh karton 1 lot diperiksa ulang. Produk dengan seal rusak dipisahkan untuk re-sealing di ruang kemas sekunder..."
+                  className="w-full text-xs rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0"
+                />
+              </div>
+
+              <div className="bg-[#F6F8FC] p-3 rounded-2xl border border-soft-border flex items-center justify-between text-xs">
+                <span className="text-soft-text-muted font-medium">Pejabat yang Menandatangani:</span>
+                <span className="font-bold text-soft-text-main">
+                  {activeRole === 'apj' ? 'apt. Siti Rahma, S.Farm. (APJ)' : 'Budi Santoso (Supervisor)'}
+                </span>
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsDispositionModalOpen(false)}
+                className="px-4 py-2 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] text-soft-text-muted font-semibold text-xs transition"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveDisposition}
+                className="px-5 py-2 rounded-xl bg-pastel-rose-dark hover:bg-[#972D3E] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-[16px]">verified</span>
+                <span>Simpan Berita Acara Disposisi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
