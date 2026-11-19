@@ -21,13 +21,13 @@ const INITIAL_ROWS = [
     qc_analysis_number: 'QC-1092',
     qa_release_date: '15/11/2026',
     checks: [true, true, true, true, true, true, true, true],
-    checker_name: 'Rian Pratama',
+    checker_name: 'Fendi',
     checker_time: '08:35 WIB',
-    spv_name: 'Budi Santoso',
+    spv_name: 'Harris',
     spv_time: '08:40 WIB',
-    apj_name: 'apt. Siti Rahma',
+    apj_name: 'apt. Fireli, S.Farm.',
     apj_time: '08:45 WIB',
-    apj_sipa: '19890412/SIPA_32.73/2021/2045',
+    apj_sipa: '19920815/SIPA_32.73/2022/3012',
     row_status: 'APJ_APPROVED',
     discrepancy_notes: ''
   },
@@ -41,9 +41,9 @@ const INITIAL_ROWS = [
     qc_analysis_number: 'QC-1099',
     qa_release_date: '16/11/2026',
     checks: [true, true, true, true, true, true, true, true],
-    checker_name: 'Rian Pratama',
+    checker_name: 'Lutfi',
     checker_time: '09:10 WIB',
-    spv_name: 'Budi Santoso',
+    spv_name: 'Harris',
     spv_time: '09:15 WIB',
     apj_name: '',
     apj_time: '',
@@ -61,7 +61,7 @@ const INITIAL_ROWS = [
     qc_analysis_number: 'QC-1102',
     qa_release_date: '16/11/2026',
     checks: [true, true, false, true, true, true, true, true], // Poin 3 TS
-    checker_name: 'Rian Pratama',
+    checker_name: 'Fendi',
     checker_time: '09:14 WIB',
     spv_name: '',
     spv_time: '',
@@ -81,7 +81,7 @@ const INITIAL_ROWS = [
     qc_analysis_number: 'QC-1108',
     qa_release_date: '16/11/2026',
     checks: [true, true, true, true, true, true, true, true],
-    checker_name: 'Rian Pratama',
+    checker_name: 'Lutfi',
     checker_time: '09:32 WIB',
     spv_name: '',
     spv_time: '',
@@ -93,9 +93,29 @@ const INITIAL_ROWS = [
   }
 ];
 
+// Daftar Tim Karyawan Resmi Checklist (PT. Roi Surya Prima Farma)
+const DEFAULT_USERS = [
+  { id: 'usr-1', name: 'Fendi', role: 'checker', roleLabel: 'Checker', badge: 'CHK-01' },
+  { id: 'usr-2', name: 'Lutfi', role: 'checker', roleLabel: 'Checker', badge: 'CHK-02' },
+  { id: 'usr-3', name: 'Harris', role: 'supervisor', roleLabel: 'Supervisor', badge: 'SPV-01' },
+  { id: 'usr-4', name: 'apt. Fireli, S.Farm.', role: 'apj', roleLabel: 'APJ', sipa: '19920815/SIPA_32.73/2022/3012', badge: 'APJ-01' },
+];
+
 export default function App() {
-  // State Peran Aktif Pengguna
-  const [activeRole, setActiveRole] = useState('checker'); // 'checker' | 'supervisor' | 'apj'
+  // State Tim Karyawan & User yang sedang aktif
+  const [users, setUsers] = useState(DEFAULT_USERS);
+  const [activeUserId, setActiveUserId] = useState('usr-1'); // Default Fendi (Checker)
+
+  // Ambil profil user aktif
+  const activeUser = users.find(u => u.id === activeUserId) || users[0];
+  const activeRole = activeUser.role;
+
+  // State Modal Tambah Karyawan Baru
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserRole, setNewUserRole] = useState('checker');
+  const [newUserBadge, setNewUserBadge] = useState('');
+  const [newUserSipa, setNewUserSipa] = useState('');
 
   // State Data
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
@@ -124,7 +144,7 @@ export default function App() {
     {
       id: 'log-1',
       time: '09:32 WIB',
-      user: 'Checker Rian Pratama',
+      user: 'Checker Lutfi',
       action: 'mengunggah formulir verifikasi fisik untuk Bets SR-26-21 (Barrier Serum 30ml).',
       badge: 'Diteruskan ke SPV',
       theme: 'blue'
@@ -132,7 +152,7 @@ export default function App() {
     {
       id: 'log-2',
       time: '09:15 WIB',
-      user: 'Supervisor Budi Santoso',
+      user: 'Supervisor Harris',
       action: 'menyelesaikan tinjauan baris Bets DC-26-04 (Day Cream 50g) dan menaikkan ke antrean APJ.',
       badge: 'Verifikasi SPV Lulus',
       theme: 'peach'
@@ -140,7 +160,7 @@ export default function App() {
     {
       id: 'log-3',
       time: '09:14 WIB',
-      user: 'PERINGATAN DEVIASI (Checker Rian Pratama)',
+      user: 'PERINGATAN DEVIASI (Checker Fendi)',
       action: 'mencatat ketidaksesuaian pada Bets TG-26-08 (Poin 3: Seal pelindung luar bocor).',
       badge: 'HOLD KARANTINA',
       theme: 'rose'
@@ -148,9 +168,9 @@ export default function App() {
     {
       id: 'log-4',
       time: '08:45 WIB',
-      user: 'APJ apt. Siti Rahma, S.Farm.',
+      user: 'APJ apt. Fireli, S.Farm.',
       action: 'menyematkan stempel otorisasi digital rilis batch resmi untuk Bets FC-26-11 (Facial Wash).',
-      badge: 'SIPA: 19890412/SIPA_32.73/2021/2045',
+      badge: 'SIPA: 19920815/SIPA_32.73/2022/3012',
       theme: 'mint'
     }
   ]);
@@ -222,7 +242,7 @@ export default function App() {
       qc_analysis_number: qcAnalysisNumber.toUpperCase(),
       qa_release_date: qaReleaseDate,
       checks: [...checks],
-      checker_name: 'Rian Pratama',
+      checker_name: activeUser.name,
       checker_time: nowTimeStr,
       spv_name: '',
       spv_time: '',
@@ -239,7 +259,7 @@ export default function App() {
     const newAudit = {
       id: `log-${Date.now()}`,
       time: nowTimeStr,
-      user: hasDiscrepancy ? 'PERINGATAN DEVIASI (Checker Rian Pratama)' : 'Checker Rian Pratama',
+      user: hasDiscrepancy ? `PERINGATAN DEVIASI (${activeUser.name})` : `Checker ${activeUser.name}`,
       action: hasDiscrepancy
         ? `menemukan ketidaksesuaian pada Bets ${batchNumber.toUpperCase()} (${selectedProduct.product_name}). Otomatis masuk status KARANTINA.`
         : `menyelesaikan verifikasi fisik Bets ${batchNumber.toUpperCase()} (${selectedProduct.product_name}) dan meneruskan ke antrean SPV.`,
@@ -262,7 +282,7 @@ export default function App() {
       if (row.id === rowId) {
         return {
           ...row,
-          spv_name: 'Budi Santoso',
+          spv_name: activeUser.name,
           spv_time: nowTimeStr,
           row_status: 'SPV_VERIFIED'
         };
@@ -274,7 +294,7 @@ export default function App() {
     const newAudit = {
       id: `log-${Date.now()}`,
       time: nowTimeStr,
-      user: 'Supervisor Budi Santoso',
+      user: `Supervisor ${activeUser.name}`,
       action: `telah memverifikasi dan membubuhkan paraf digital untuk Bets ${targetRow?.batch_number}. Diteruskan ke APJ.`,
       badge: 'Verifikasi SPV Lulus',
       theme: 'peach'
@@ -289,9 +309,9 @@ export default function App() {
       if (row.id === rowId) {
         return {
           ...row,
-          apj_name: 'apt. Siti Rahma, S.Farm.',
+          apj_name: activeUser.name,
           apj_time: nowTimeStr,
-          apj_sipa: '19890412/SIPA_32.73/2021/2045',
+          apj_sipa: activeUser.sipa || '19920815/SIPA_32.73/2022/3012',
           row_status: 'APJ_APPROVED'
         };
       }
@@ -302,7 +322,7 @@ export default function App() {
     const newAudit = {
       id: `log-${Date.now()}`,
       time: nowTimeStr,
-      user: 'APJ apt. Siti Rahma, S.Farm.',
+      user: `APJ ${activeUser.name}`,
       action: `menyematkan otorisasi rilis resmi pengeluaran barang jadi untuk Bets ${targetRow?.batch_number} (${targetRow?.product_name}).`,
       badge: 'RELEASED (SIAP KIRIM)',
       theme: 'mint'
@@ -325,7 +345,7 @@ export default function App() {
       return;
     }
     const nowTimeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
-    const signer = activeRole === 'apj' ? 'apt. Siti Rahma, S.Farm. (APJ)' : 'Budi Santoso (Supervisor)';
+    const signer = `${activeUser.roleLabel} ${activeUser.name}`;
 
     const dispositionLabel = 
       dispositionType === 'REWORK' ? 'KEMAS ULANG (REWORK)' :
@@ -356,6 +376,54 @@ export default function App() {
     setAuditLogs([newAudit, ...auditLogs]);
 
     setIsDispositionModalOpen(false);
+  };
+
+  // Handler Tambah Karyawan Baru (Khusus Supervisor / APJ)
+  const handleAddUser = (e) => {
+    e.preventDefault();
+    if (!newUserName.trim()) {
+      alert('Mohon masukkan nama lengkap karyawan baru!');
+      return;
+    }
+    const roleLabels = {
+      checker: 'Checker',
+      supervisor: 'Supervisor',
+      apj: 'APJ'
+    };
+    const newId = `usr-${Date.now()}`;
+    const badgeDefault = 
+      newUserRole === 'checker' ? `CHK-0${users.filter(u => u.role === 'checker').length + 1}` :
+      newUserRole === 'supervisor' ? `SPV-0${users.filter(u => u.role === 'supervisor').length + 1}` :
+      `APJ-0${users.filter(u => u.role === 'apj').length + 1}`;
+
+    const newUser = {
+      id: newId,
+      name: newUserName.trim(),
+      role: newUserRole,
+      roleLabel: roleLabels[newUserRole] || 'Karyawan',
+      badge: newUserBadge.trim() || badgeDefault,
+      sipa: newUserRole === 'apj' ? (newUserSipa.trim() || '19920815/SIPA_32.73/2022/3012') : ''
+    };
+
+    setUsers([...users, newUser]);
+
+    // Catat ke Audit Trail
+    const nowTimeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    const newAudit = {
+      id: `log-${Date.now()}`,
+      time: nowTimeStr,
+      user: `${activeUser.name} (${activeUser.roleLabel})`,
+      action: `mendaftarkan akun tim baru: ${newUser.name} sebagai ${newUser.roleLabel} (${newUser.badge}).`,
+      badge: '+ TIM BARU',
+      theme: 'blue'
+    };
+    setAuditLogs([newAudit, ...auditLogs]);
+
+    setNewUserName('');
+    setNewUserBadge('');
+    setNewUserSipa('');
+    setIsUserModalOpen(false);
+    alert(`Sukses! Akun karyawan "${newUser.name}" (${newUser.roleLabel}) berhasil ditambahkan dan langsung aktif.`);
   };
 
   // Perhitungan KPI
@@ -416,20 +484,30 @@ export default function App() {
             <span className="text-xs font-semibold text-soft-text-main font-mono">17 Nov 2026 • 14:32:08 WIB</span>
           </div>
 
-          <div className="flex items-center gap-3 bg-white pl-2 pr-4 py-1.5 rounded-2xl border border-soft-border shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-pastel-lilac flex items-center justify-center text-pastel-lilac-dark">
-              <span className="material-symbols-outlined text-[22px]">person</span>
+          <div className="flex items-center gap-3 bg-white pl-2.5 pr-4 py-1.5 rounded-2xl border border-soft-border shadow-sm">
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+              activeRole === 'apj' ? 'bg-pastel-mint text-pastel-mint-dark' :
+              activeRole === 'supervisor' ? 'bg-pastel-lilac text-pastel-lilac-dark' :
+              'bg-pastel-blue text-pastel-blue-dark'
+            }`}>
+              <span className="material-symbols-outlined text-[22px]">
+                {activeRole === 'apj' ? 'verified' : activeRole === 'supervisor' ? 'shield_person' : 'person'}
+              </span>
             </div>
             <div className="flex flex-col text-left">
-              <span className="text-[10px] text-soft-text-muted font-bold uppercase tracking-wider">Peran Aktif</span>
+              <span className="text-[10px] text-soft-text-muted font-bold uppercase tracking-wider">
+                Profil Aktif ({activeUser.roleLabel})
+              </span>
               <select
-                value={activeRole}
-                onChange={(e) => setActiveRole(e.target.value)}
+                value={activeUserId}
+                onChange={(e) => setActiveUserId(e.target.value)}
                 className="bg-transparent text-xs font-bold text-soft-text-main border-none p-0 pr-4 focus:ring-0 cursor-pointer"
               >
-                <option value="checker">Checker: Rian Pratama (CHK-092)</option>
-                <option value="supervisor">Supervisor: Budi Santoso</option>
-                <option value="apj">APJ: apt. Siti Rahma, S.Farm.</option>
+                {users.map(u => (
+                  <option key={u.id} value={u.id}>
+                    {u.roleLabel}: {u.name} ({u.badge})
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -510,22 +588,35 @@ export default function App() {
                 </div>
                 <h3 className="text-sm font-bold text-soft-text-main">Otoritas Bertugas</h3>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsUserModalOpen(true)}
+                className="text-[11px] font-bold text-pastel-peach-dark hover:bg-white/80 transition-all flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl shadow-xs border border-[#F8E2C4]"
+                title="Kelola & Tambah Akun Karyawan"
+              >
+                <span className="material-symbols-outlined text-[14px]">group_add</span>
+                <span>Kelola Tim</span>
+              </button>
             </div>
 
             <div className="flex flex-col gap-2.5">
+              {/* Supervisor */}
               <div className="flex items-center justify-between p-3 rounded-2xl bg-white border border-[#F8E2C4] shadow-xs">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-pastel-peach flex items-center justify-center text-pastel-peach-dark shrink-0">
                     <span className="material-symbols-outlined text-[16px]">verified_user</span>
                   </div>
                   <div className="truncate">
-                    <h4 className="text-xs font-bold text-soft-text-main">Budi Santoso</h4>
-                    <p className="text-[10px] text-soft-text-muted truncate">Supervisor Gudang</p>
+                    <h4 className="text-xs font-bold text-soft-text-main">
+                      {users.find(u => u.role === 'supervisor')?.name || 'Harris'}
+                    </h4>
+                    <p className="text-[10px] text-soft-text-muted truncate">Supervisor Gudang ({users.find(u => u.role === 'supervisor')?.badge || 'SPV-01'})</p>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pastel-mint text-pastel-mint-dark shrink-0">ONLINE</span>
               </div>
 
+              {/* APJ */}
               <div className="p-3 rounded-2xl bg-white border border-[#F8E2C4] shadow-xs flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
@@ -533,17 +624,46 @@ export default function App() {
                       <span className="material-symbols-outlined text-[16px]">medical_services</span>
                     </div>
                     <div className="truncate">
-                      <h4 className="text-xs font-bold text-soft-text-main truncate">apt. Siti Rahma</h4>
-                      <p className="text-[9px] font-semibold text-pastel-lilac-dark uppercase tracking-wider">APJ Penanggung Jawab</p>
+                      <h4 className="text-xs font-bold text-soft-text-main truncate">
+                        {users.find(u => u.role === 'apj')?.name || 'apt. Fireli, S.Farm.'}
+                      </h4>
+                      <p className="text-[9px] font-semibold text-pastel-lilac-dark uppercase tracking-wider">
+                        APJ Penanggung Jawab ({users.find(u => u.role === 'apj')?.badge || 'APJ-01'})
+                      </p>
                     </div>
                   </div>
                   <span className="material-symbols-outlined text-pastel-peach-dark text-[18px] shrink-0">policy</span>
                 </div>
                 <div className="bg-pastel-peach/50 px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[11px]">
                   <span className="text-[9px] text-soft-text-muted font-bold uppercase">SIPA BPOM:</span>
-                  <span className="font-mono text-[9px] font-semibold text-soft-text-main truncate ml-1" title="19890412/SIPA_32.73/2021/2045">
-                    19890412/SIPA...
+                  <span 
+                    className="font-mono text-[9px] font-semibold text-soft-text-main truncate ml-1" 
+                    title={users.find(u => u.role === 'apj')?.sipa || '19920815/SIPA_32.73/2022/3012'}
+                  >
+                    {users.find(u => u.role === 'apj')?.sipa?.slice(0, 16) || '19920815/SIPA...'}...
                   </span>
+                </div>
+              </div>
+
+              {/* Checkers Badge List */}
+              <div className="p-3 rounded-2xl bg-white border border-[#F8E2C4] shadow-xs flex flex-col gap-1.5">
+                <div className="flex items-center justify-between text-[10px] font-bold text-soft-text-muted uppercase">
+                  <span>Petugas Checker ({users.filter(u => u.role === 'checker').length})</span>
+                  <span className="text-pastel-blue-dark">Staging Bay</span>
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {users.filter(u => u.role === 'checker').map(chk => (
+                    <span 
+                      key={chk.id} 
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold border ${
+                        activeUserId === chk.id 
+                          ? 'bg-pastel-blue text-pastel-blue-dark border-[#C5DFF4] font-bold ring-1 ring-pastel-blue-dark/20' 
+                          : 'bg-[#F6F8FC] text-soft-text-main border-soft-border'
+                      }`}
+                    >
+                      {chk.name} ({chk.badge})
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
@@ -709,7 +829,9 @@ export default function App() {
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-soft-text-main">Form Input Verifikasi Fisik</h2>
-                    <p className="text-xs text-soft-text-muted font-medium">Petugas Checker: Rian Pratama (CHK-092)</p>
+                    <p className="text-xs text-soft-text-muted font-medium">
+                      Petugas Checker: <strong className="text-soft-text-main">{activeUser.name} ({activeUser.badge})</strong>
+                    </p>
                   </div>
                 </div>
                 <button
@@ -1225,7 +1347,7 @@ export default function App() {
               <div className="bg-[#F6F8FC] p-3 rounded-2xl border border-soft-border flex items-center justify-between text-xs">
                 <span className="text-soft-text-muted font-medium">Pejabat yang Menandatangani:</span>
                 <span className="font-bold text-soft-text-main">
-                  {activeRole === 'apj' ? 'apt. Siti Rahma, S.Farm. (APJ)' : 'Budi Santoso (Supervisor)'}
+                  {activeUser.name} ({activeUser.roleLabel} - {activeUser.badge})
                 </span>
               </div>
             </div>
@@ -1246,6 +1368,214 @@ export default function App() {
               >
                 <span className="material-symbols-outlined text-[16px]">verified</span>
                 <span>Simpan Berita Acara Disposisi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ====================================================================
+          MODAL DIALOG: KELOLA AKUN TIM & TAMBAH KARYAWAN BARU
+         ==================================================================== */}
+      {isUserModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-2xl bg-white rounded-3xl shadow-card-lift border border-[#E7DEFA] p-6 lg:p-7 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-soft-border">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-pastel-peach flex items-center justify-center text-pastel-peach-dark shadow-xs">
+                  <span className="material-symbols-outlined text-[22px]">manage_accounts</span>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-soft-text-main">Manajemen Tim Checklist &amp; Karyawan</h3>
+                  <p className="text-xs text-soft-text-muted">PT. Roi Surya Prima Farma • Gudang Produk Jadi Kosmetik</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsUserModalOpen(false)}
+                className="w-8 h-8 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] flex items-center justify-center text-soft-text-muted transition"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            {/* Bagian 1: Daftar Karyawan Saat Ini */}
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-soft-text-muted">
+                  Daftar Anggota Tim Terdaftar ({users.length} Orang)
+                </span>
+                <span className="text-[11px] font-semibold text-pastel-mint-dark bg-pastel-mint px-2.5 py-0.5 rounded-full">
+                  Status: Siap Bertugas
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {users.map(u => {
+                  const isCurrent = u.id === activeUserId;
+                  const roleBg = 
+                    u.role === 'apj' ? 'bg-pastel-mint/40 border-[#CBEAD7] text-pastel-mint-dark' :
+                    u.role === 'supervisor' ? 'bg-pastel-lilac/40 border-[#E5DBFA] text-pastel-lilac-dark' :
+                    'bg-pastel-blue/40 border-[#D2E7F8] text-pastel-blue-dark';
+
+                  return (
+                    <div 
+                      key={u.id}
+                      className={`p-3 rounded-2xl border flex items-center justify-between transition-all ${
+                        isCurrent 
+                          ? 'border-pastel-mint-dark/50 bg-[#F4FAF6] shadow-xs ring-1 ring-pastel-mint-dark/30' 
+                          : 'border-soft-border bg-[#FBFBFE] hover:bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${roleBg}`}>
+                          {u.badge}
+                        </div>
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-soft-text-main">{u.name}</span>
+                            {isCurrent && (
+                              <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-pastel-mint text-pastel-mint-dark">
+                                AKTIF
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10px] text-soft-text-muted font-medium">
+                            {u.roleLabel} {u.sipa ? `• SIPA: ${u.sipa.slice(0, 15)}...` : ''}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveUserId(u.id);
+                        }}
+                        className={`text-[10px] font-bold px-2 py-1 rounded-xl transition ${
+                          isCurrent
+                            ? 'bg-pastel-mint-dark text-white cursor-default'
+                            : 'bg-white text-soft-text-main border border-soft-border hover:bg-pastel-blue hover:text-pastel-blue-dark'
+                        }`}
+                      >
+                        {isCurrent ? 'Dipakai' : 'Pilih'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bagian 2: Formulir Tambah Karyawan Baru */}
+            <div className="pt-2 border-t border-soft-border flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-soft-text-muted">
+                  + Pendaftaran Karyawan Baru
+                </span>
+                <span className="text-[10px] text-soft-text-muted italic">
+                  Otoritas: Supervisor / APJ
+                </span>
+              </div>
+
+              {activeRole !== 'supervisor' && activeRole !== 'apj' ? (
+                <div className="p-3.5 rounded-2xl bg-pastel-peach/50 border border-[#FBEAD4] text-xs text-soft-text-main flex items-start gap-2.5">
+                  <span className="material-symbols-outlined text-pastel-peach-dark text-[18px] shrink-0 mt-0.5">shield</span>
+                  <div>
+                    <strong className="block text-pastel-peach-dark font-bold">Kewenangan Terbatas (Segregation of Duties)</strong>
+                    <p className="text-[11px] text-soft-text-muted mt-0.5">
+                      Pendaftaran karyawan baru hanya dapat disahkan oleh <strong>Supervisor (Harris)</strong> atau <strong>APJ (Fireli)</strong> sesuai SOP CPKB. Silakan ganti profil Anda ke Supervisor/APJ di atas jika ingin mendaftarkan personel baru.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleAddUser} className="bg-[#F8FAFD] p-4 rounded-2xl border border-soft-border flex flex-col gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="flex flex-col gap-1 sm:col-span-2">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                        Nama Lengkap Karyawan
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Contoh: Dimas Setiawan atau apt. Nurulita, S.Farm."
+                        value={newUserName}
+                        onChange={(e) => setNewUserName(e.target.value)}
+                        required
+                        className="w-full text-xs font-semibold rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                        Peran / Jabatan
+                      </label>
+                      <select
+                        value={newUserRole}
+                        onChange={(e) => setNewUserRole(e.target.value)}
+                        className="w-full text-xs font-semibold rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0 cursor-pointer"
+                      >
+                        <option value="checker">Checker (Gudang)</option>
+                        <option value="supervisor">Supervisor</option>
+                        <option value="apj">APJ (Apoteker)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                        Kode Badge / NIK (Opsional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={
+                          newUserRole === 'checker' ? 'Otomatis: CHK-03' :
+                          newUserRole === 'supervisor' ? 'Otomatis: SPV-02' : 'Otomatis: APJ-02'
+                        }
+                        value={newUserBadge}
+                        onChange={(e) => setNewUserBadge(e.target.value)}
+                        className="w-full text-xs font-semibold font-mono rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0"
+                      />
+                    </div>
+
+                    {newUserRole === 'apj' && (
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                          Nomor SIPA BPOM (Wajib untuk APJ)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Contoh: 19950512/SIPA_32.73/2023/4015"
+                          value={newUserSipa}
+                          onChange={(e) => setNewUserSipa(e.target.value)}
+                          className="w-full text-xs font-semibold font-mono rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[10px] text-soft-text-muted">
+                      Terdaftar oleh: <strong>{activeUser.name} ({activeUser.roleLabel})</strong>
+                    </span>
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 rounded-xl bg-pastel-mint-dark hover:bg-[#286446] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">person_add</span>
+                      <span>Daftarkan Akun Karyawan</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex items-center justify-end pt-2 border-t border-soft-border">
+              <button
+                type="button"
+                onClick={() => setIsUserModalOpen(false)}
+                className="px-5 py-2 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] text-soft-text-main font-semibold text-xs transition"
+              >
+                Tutup
               </button>
             </div>
           </div>
