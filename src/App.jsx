@@ -914,20 +914,20 @@ export default function App() {
 
             {/* Table */}
             <div className="w-full overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-xs min-w-[1050px]">
                 <thead>
                   <tr className="bg-[#F8FAFD] text-soft-text-muted uppercase text-[11px] font-bold tracking-wider rounded-2xl border-y border-soft-border">
-                    <th className="py-3 px-3.5">No</th>
-                    <th className="py-3 px-3.5">Waktu</th>
-                    <th className="py-3 px-3.5 min-w-[190px]">Nama Produk</th>
-                    <th className="py-3 px-3.5 font-mono">No. Bets</th>
-                    <th className="py-3 px-3.5 font-mono">No. QC</th>
-                    <th className="py-3 px-3.5">Tgl QA</th>
-                    <th className="py-3 px-3.5 text-center min-w-[170px]">8 Checkpoint Fisik</th>
-                    <th className="py-3 px-3.5">Paraf Checker</th>
-                    <th className="py-3 px-3.5">Paraf SPV</th>
-                    <th className="py-3 px-3.5 min-w-[170px]">Paraf APJ</th>
-                    <th className="py-3 px-3.5">Status</th>
+                    <th className="py-3 px-3.5 w-12 text-center whitespace-nowrap">No</th>
+                    <th className="py-3 px-3.5 w-20 whitespace-nowrap">Waktu</th>
+                    <th className="py-3 px-3.5 min-w-[200px]">Nama Produk</th>
+                    <th className="py-3 px-3.5 min-w-[110px] font-mono whitespace-nowrap">No. Bets</th>
+                    <th className="py-3 px-3.5 min-w-[110px] font-mono whitespace-nowrap">No. QC</th>
+                    <th className="py-3 px-3.5 min-w-[100px] whitespace-nowrap">Tgl QA</th>
+                    <th className="py-3 px-3.5 text-center min-w-[180px] whitespace-nowrap">8 Checkpoint Fisik</th>
+                    <th className="py-3 px-3.5 min-w-[120px] whitespace-nowrap">Paraf Checker</th>
+                    <th className="py-3 px-3.5 min-w-[120px] whitespace-nowrap">Paraf SPV</th>
+                    <th className="py-3 px-3.5 min-w-[160px] whitespace-nowrap">Paraf APJ</th>
+                    <th className="py-3 px-3.5 min-w-[140px] whitespace-nowrap">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F4F9]">
@@ -944,11 +944,13 @@ export default function App() {
                           : 'hover:bg-[#F9FBFE]'
                       }`}
                     >
-                      <td className="py-4 px-3.5 font-mono text-soft-text-muted">{String(row.row_number).padStart(2, '0')}</td>
-                      <td className="py-4 px-3.5 font-mono text-soft-text-main">{row.time}</td>
+                      <td className="py-4 px-3.5 font-mono text-soft-text-muted text-center whitespace-nowrap">
+                        {String(row.row_number).padStart(2, '0')}
+                      </td>
+                      <td className="py-4 px-3.5 font-mono text-soft-text-main whitespace-nowrap">{row.time}</td>
                       <td className="py-4 px-3.5">
                         <div className="flex flex-col">
-                          <span className="font-bold text-soft-text-main">{row.product_name}</span>
+                          <span className="font-bold text-soft-text-main leading-snug">{row.product_name}</span>
                           <span className="text-[11px] text-soft-text-muted">{row.sku}</span>
                           {row.discrepancy_notes && (
                             <span className="text-[10px] text-pastel-rose-dark font-semibold mt-0.5">
@@ -957,18 +959,18 @@ export default function App() {
                           )}
                         </div>
                       </td>
-                      <td className="py-4 px-3.5 font-mono font-bold text-soft-text-main">{row.batch_number}</td>
-                      <td className="py-4 px-3.5 font-mono text-soft-text-muted">{row.qc_analysis_number}</td>
-                      <td className="py-4 px-3.5 font-mono text-soft-text-muted">{row.qa_release_date}</td>
+                      <td className="py-4 px-3.5 font-mono font-bold text-soft-text-main whitespace-nowrap">{row.batch_number}</td>
+                      <td className="py-4 px-3.5 font-mono text-soft-text-muted whitespace-nowrap">{row.qc_analysis_number}</td>
+                      <td className="py-4 px-3.5 font-mono text-soft-text-muted whitespace-nowrap">{row.qa_release_date}</td>
 
                       {/* 8 Checkpoint Fisik Pills */}
                       <td className="py-4 px-3.5">
-                        <div className="flex items-center justify-center gap-1">
+                        <div className="flex items-center justify-center gap-1.5 shrink-0">
                           {row.checks.map((isOk, cIdx) => (
                             <span
                               key={cIdx}
                               title={`Poin ${cIdx + 1}: ${isOk ? 'Sesuai (S)' : 'Tidak Sesuai (TS)'}`}
-                              className={`w-5 h-5 rounded-full font-mono text-[10px] flex items-center justify-center font-bold ${
+                              className={`w-5 h-5 rounded-full font-mono text-[10px] flex items-center justify-center font-bold shrink-0 ${
                                 isOk
                                   ? 'bg-pastel-mint text-pastel-mint-dark'
                                   : 'bg-pastel-rose-dark text-white ring-2 ring-pastel-rose-dark/30'
@@ -981,28 +983,28 @@ export default function App() {
                       </td>
 
                       {/* Paraf Checker */}
-                      <td className="py-4 px-3.5">
+                      <td className="py-4 px-3.5 whitespace-nowrap">
                         <div className="flex flex-col">
-                          <span className="font-medium text-soft-text-main">{row.checker_name}</span>
+                          <span className="font-semibold text-soft-text-main">{row.checker_name}</span>
                           <span className="font-mono text-[10px] text-soft-text-muted">{row.checker_time}</span>
                         </div>
                       </td>
 
                       {/* Paraf SPV */}
-                      <td className="py-4 px-3.5">
+                      <td className="py-4 px-3.5 whitespace-nowrap">
                         {row.spv_name ? (
                           <div className="flex flex-col">
-                            <span className="font-medium text-soft-text-main">{row.spv_name}</span>
+                            <span className="font-semibold text-soft-text-main">{row.spv_name}</span>
                             <span className="font-mono text-[10px] text-soft-text-muted">{row.spv_time}</span>
                           </div>
                         ) : activeRole === 'supervisor' && row.row_status === 'SUBMITTED' ? (
                           <button
                             type="button"
                             onClick={() => handleSpvApprove(row.id)}
-                            className="h-8 px-3 rounded-xl bg-pastel-lilac-dark text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs hover:bg-[#58467A] transition"
+                            className="h-8 px-3 rounded-xl bg-pastel-lilac-dark text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs hover:bg-[#58467A] transition whitespace-nowrap"
                           >
                             <span className="material-symbols-outlined text-[15px]">done_all</span>
-                            <span>Paraf SPV (1-Klik)</span>
+                            <span>Paraf SPV</span>
                           </button>
                         ) : (
                           <span className="text-soft-text-muted text-[11px] italic">Menunggu SPV</span>
@@ -1010,9 +1012,9 @@ export default function App() {
                       </td>
 
                       {/* Paraf APJ */}
-                      <td className="py-4 px-3.5">
+                      <td className="py-4 px-3.5 whitespace-nowrap">
                         {row.apj_name ? (
-                          <div className="bg-pastel-mint px-2.5 py-1.5 rounded-xl flex items-center gap-2 border border-[#D5EBDC]">
+                          <div className="bg-pastel-mint px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1.5 border border-[#D5EBDC]">
                             <span className="material-symbols-outlined text-pastel-mint-dark text-[16px]">verified</span>
                             <div className="flex flex-col leading-tight">
                               <span className="text-[10px] font-bold text-pastel-mint-dark">APPROVED APJ</span>
@@ -1021,24 +1023,24 @@ export default function App() {
                           </div>
                         ) : row.row_status === 'REJECTED' ? (
                           <div className="flex flex-col gap-1 items-start">
-                            <span className="text-pastel-rose-dark font-bold text-[11px] flex items-center gap-1">
+                            <span className="text-pastel-rose-dark font-bold text-[11px] inline-flex items-center gap-1">
                               <span className="material-symbols-outlined text-[14px]">lock</span>
-                              DITAHAN / KARANTINA
+                              DITAHAN (MUTU)
                             </span>
                             {/* Tombol Disposisi untuk SPV & APJ */}
                             {(activeRole === 'supervisor' || activeRole === 'apj') && !row.disposition_action && (
                               <button
                                 type="button"
                                 onClick={() => handleOpenDisposition(row)}
-                                className="h-7 px-2.5 rounded-lg bg-pastel-rose-dark text-white font-semibold text-[10px] inline-flex items-center gap-1 shadow-xs hover:bg-[#972D3E] transition"
+                                className="h-7 px-2.5 rounded-lg bg-pastel-rose-dark text-white font-semibold text-[10px] inline-flex items-center gap-1 shadow-xs hover:bg-[#972D3E] transition whitespace-nowrap"
                               >
                                 <span className="material-symbols-outlined text-[13px]">gavel</span>
                                 <span>Disposisi Mutu</span>
                               </button>
                             )}
                             {row.disposition_action && (
-                              <span className="px-2 py-0.5 rounded-md bg-[#FFF0F2] text-pastel-rose-dark font-mono text-[9px] font-bold border border-[#FCD5D9]">
-                                Disposisi: {row.disposition_action}
+                              <span className="text-[10px] text-soft-text-muted font-medium">
+                                Oleh: {row.disposition_by?.split(' ')[0] || 'QA'}
                               </span>
                             )}
                           </div>
@@ -1046,39 +1048,46 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => handleApjApprove(row.id)}
-                            className="h-8 px-3 rounded-xl bg-pastel-blue-dark text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs hover:bg-[#205185] transition"
+                            className="h-8 px-3 rounded-xl bg-pastel-blue-dark text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs hover:bg-[#205185] transition whitespace-nowrap"
                           >
                             <span className="material-symbols-outlined text-[15px]">draw</span>
-                            <span>Setujui APJ (1-Klik)</span>
+                            <span>Setujui APJ</span>
                           </button>
                         ) : (
                           <span className="text-soft-text-muted text-[11px] italic">
-                            {row.row_status === 'SUBMITTED' ? 'Menunggu Verifikasi SPV' : 'Menunggu Otorisasi APJ'}
+                            {row.row_status === 'SUBMITTED' ? 'Menunggu SPV' : 'Menunggu APJ'}
                           </span>
                         )}
                       </td>
 
                       {/* Badge Status Baris */}
-                      <td className="py-4 px-3.5">
+                      <td className="py-4 px-3.5 whitespace-nowrap">
                         {row.row_status === 'APJ_APPROVED' && (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-mint text-pastel-mint-dark">
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-mint text-pastel-mint-dark inline-block">
                             SIAP RILIS
                           </span>
                         )}
                         {row.row_status === 'SPV_VERIFIED' && (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-blue text-pastel-blue-dark">
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-blue text-pastel-blue-dark inline-block">
                             MENUNGGU APJ
                           </span>
                         )}
                         {row.row_status === 'SUBMITTED' && (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-lilac text-pastel-lilac-dark">
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-lilac text-pastel-lilac-dark inline-block">
                             MENUNGGU SPV
                           </span>
                         )}
                         {row.row_status === 'REJECTED' && (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-rose text-pastel-rose-dark border border-[#FCD5D9]">
-                            {row.disposition_action ? `KARANTINA (${row.disposition_action})` : 'KARANTINA'}
-                          </span>
+                          <div className="flex flex-col items-start gap-1">
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-rose text-pastel-rose-dark border border-[#FCD5D9] inline-block">
+                              KARANTINA
+                            </span>
+                            {row.disposition_action && (
+                              <span className="text-[10px] font-bold text-pastel-rose-dark bg-white px-2 py-0.5 rounded-md border border-[#FCD5D9] shadow-2xs">
+                                ↳ {row.disposition_action}
+                              </span>
+                            )}
+                          </div>
                         )}
                       </td>
                     </tr>
