@@ -7,35 +7,63 @@ export default {
   theme: {
     extend: {
       colors: {
-        "pastel-mint": "#EAF6EE",
-        "pastel-mint-dark": "#317A57",
-        "pastel-lilac": "#F4F0FA",
-        "pastel-lilac-dark": "#6B588F",
-        "pastel-blue": "#EDF5FC",
-        "pastel-blue-dark": "#2B68A8",
-        "pastel-peach": "#FDF5EA",
-        "pastel-peach-dark": "#9A5D20",
-        "pastel-rose": "#FEECEE",
-        "pastel-rose-dark": "#B43B4E",
-        "soft-bg": "#F6F8FC",
-        "soft-card": "#FFFFFF",
-        "soft-text-main": "#1E2A38",
-        "soft-text-muted": "#697A8D",
-        "soft-border": "#EEF2F6"
+        indigo: {
+          DEFAULT: '#4F46E5',
+          dark: '#3730A3',
+          soft: '#EEF2FF',
+        },
+        amber: {
+          DEFAULT: '#D97706',
+          soft: '#FEF3C7',
+        },
+        violet: {
+          DEFAULT: '#7C3AED',
+          soft: '#F3E8FF',
+        },
+        emerald: {
+          DEFAULT: '#059669',
+          soft: '#D1FAE5',
+        },
+        rose: {
+          DEFAULT: '#DC2626',
+          soft: '#FEE2E2',
+        },
+        slate: {
+          text: '#0F172A',
+          muted: '#475569',
+          readonly: '#F1F5F9',
+        },
+        // Backward-compatibility mapped to new sleek palette
+        "pastel-mint": "#ECFDF5",
+        "pastel-mint-dark": "#059669",
+        "pastel-lilac": "#EEF2FF",
+        "pastel-lilac-dark": "#4F46E5",
+        "pastel-blue": "#F0F9FF",
+        "pastel-blue-dark": "#0284C7",
+        "pastel-peach": "#FEF3C7",
+        "pastel-peach-dark": "#D97706",
+        "pastel-rose": "#FEE2E2",
+        "pastel-rose-dark": "#DC2626",
+        "soft-bg": "#F8FAFC",
+        "soft-card": "rgba(255, 255, 255, 0.94)",
+        "soft-text-main": "#0F172A",
+        "soft-text-muted": "#475569",
+        "soft-border": "rgba(203, 213, 225, 0.85)"
       },
       borderRadius: {
+        'xl': '0.75rem',
         '2xl': '1rem',
-        '3xl': '1.75rem',
-        '4xl': '2.25rem'
+        '3xl': '1.25rem',
+        '4xl': '1.5rem'
       },
       boxShadow: {
-        'soft': '0 8px 30px rgba(0, 0, 0, 0.03)',
-        'card-lift': '0 12px 32px rgba(30, 42, 56, 0.05)',
-        'xs': '0 1px 2px 0 rgba(0, 0, 0, 0.05)'
+        'soft': '0 4px 20px rgba(15, 23, 42, 0.04)',
+        'card-lift': '0 12px 28px rgba(15, 23, 42, 0.075)',
+        'xs': '0 1px 3px 0 rgba(15, 23, 42, 0.04)'
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace']
+        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', '"JetBrains Mono"', 'monospace']
       }
     },
   },

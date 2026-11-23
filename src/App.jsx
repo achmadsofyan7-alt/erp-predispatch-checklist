@@ -556,60 +556,62 @@ export default function App() {
   });
 
   return (
-    <div className="bg-[#F6F8FC] text-soft-text-main antialiased min-h-screen flex flex-col font-['Plus_Jakarta_Sans'] overflow-x-hidden">
+    <div className="text-slate-text antialiased min-h-screen flex flex-col font-['Inter',sans-serif] overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
       
       {/* ====================================================================
-          TOP APP / ERP HEADER BAR
+          TOP APP / ERP HEADER BAR (Glassmorphism & Crisp Topbar)
          ==================================================================== */}
-      <header className="w-full bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-[#EDF1F7] px-4 lg:px-8 py-3 flex items-center justify-between shadow-soft min-w-0">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-pastel-mint flex items-center justify-center shadow-sm">
-            <span className="material-symbols-outlined text-pastel-mint-dark text-[26px]">precision_manufacturing</span>
+      <header className="w-full bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-border/80 px-4 lg:px-8 py-3 flex items-center justify-between shadow-xs min-w-0">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo to-indigo-dark text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+            R
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl font-bold tracking-tight text-soft-text-main">PT. Roi Surya Prima Farma</span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pastel-mint text-pastel-mint-dark">RSPF</span>
+              <span className="text-base font-extrabold tracking-tight text-slate-text">PT. ROI</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-soft text-emerald border border-emerald/20">
+                RSPF
+              </span>
               {isSupabaseConfigured ? (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F8F0] text-pastel-mint-dark border border-[#C6EBD7]">
-                  ● Supabase Terhubung
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-soft text-emerald border border-emerald/20 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse"></span> Supabase Terhubung
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF5E5] text-[#A66300] border border-[#FDE3B2]">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-soft text-amber border border-amber/20">
                   ○ Mode Standalone
                 </span>
               )}
             </div>
-            <p className="text-xs text-soft-text-muted font-medium">Sistem Verifikasi &amp; Staging Pengiriman Kosmetik</p>
+            <p className="text-[11px] text-slate-muted font-medium">ERP – Checklist Verifikasi Status Produk Jadi Sebelum Pengiriman</p>
           </div>
         </div>
 
         {/* Right Header Utilities: Jam Realtime & Role Switcher */}
-        <div className="flex items-center gap-3 sm:gap-5">
-          <div className="hidden md:flex items-center gap-2 bg-[#F6F8FC] px-3.5 py-2 rounded-2xl border border-soft-border">
-            <span className="material-symbols-outlined text-soft-text-muted text-[18px]">schedule</span>
-            <span className="text-xs font-semibold text-soft-text-main font-mono">17 Nov 2026 • 14:32:08 WIB</span>
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="hidden md:flex items-center gap-2 bg-slate-readonly/80 px-3 py-1.5 rounded-xl border border-border/70">
+            <span className="material-symbols-outlined text-slate-muted text-[17px]">schedule</span>
+            <span className="text-xs font-semibold text-slate-text font-mono">17 Nov 2026 • 14:32:08 WIB</span>
           </div>
 
-          <div className="flex items-center gap-3 bg-white pl-2.5 pr-4 py-1.5 rounded-2xl border border-soft-border shadow-sm">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              activeRole === 'apj' ? 'bg-pastel-mint text-pastel-mint-dark' :
-              activeRole === 'supervisor' ? 'bg-pastel-lilac text-pastel-lilac-dark' :
-              'bg-pastel-blue text-pastel-blue-dark'
+          <div className="flex items-center gap-2.5 bg-white pl-2 pr-3.5 py-1.5 rounded-xl border border-border shadow-xs">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-bold text-xs ${
+              activeRole === 'apj' ? 'bg-emerald-soft text-emerald' :
+              activeRole === 'supervisor' ? 'bg-violet-soft text-violet' :
+              'bg-indigo-soft text-indigo'
             }`}>
-              <span className="material-symbols-outlined text-[22px]">
+              <span className="material-symbols-outlined text-[19px]">
                 {activeRole === 'apj' ? 'verified' : activeRole === 'supervisor' ? 'shield_person' : 'person'}
               </span>
             </div>
             <div className="flex flex-col text-left min-w-0">
-              <span className="text-[10px] text-soft-text-muted font-bold uppercase tracking-wider truncate">
+              <span className="text-[9.5px] text-slate-muted font-bold uppercase tracking-wider truncate">
                 Profil Aktif ({activeUser.roleLabel})
               </span>
               {/* PIN-gated profile switcher — dropdown shows, but switch triggers PIN modal */}
               <select
                 value={activeUserId}
                 onChange={(e) => handleRequestSwitch(e.target.value)}
-                className="bg-transparent text-xs font-bold text-soft-text-main border-none p-0 pr-4 focus:ring-0 cursor-pointer max-w-[180px] truncate"
+                className="bg-transparent text-xs font-bold text-slate-text border-none p-0 pr-3 focus:ring-0 cursor-pointer max-w-[170px] truncate"
               >
                 {users.map(u => (
                   <option key={u.id} value={u.id}>
@@ -627,125 +629,125 @@ export default function App() {
          ==================================================================== */}
       <div className="flex flex-1 w-full min-w-0 max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-6 gap-5 overflow-x-auto">
         
-        {/* SIDEBAR OPERASIONAL — fixed width, never shrinks */}
-        <aside className="hidden xl:flex flex-col w-[280px] min-w-[280px] shrink-0 gap-5 self-start sticky top-[70px]">
-          <div className="bg-white rounded-3xl p-5 shadow-soft border border-soft-border flex flex-col gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted px-3 mb-1">Modul Operasional</span>
-            <nav className="flex flex-col gap-1.5">
-              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-pastel-mint text-pastel-mint-dark font-semibold transition-all">
-                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[18px] text-pastel-mint-dark">fact_check</span>
+        {/* SIDEBAR OPERASIONAL — Inter Style Glass Nav */}
+        <aside className="hidden xl:flex flex-col w-[274px] min-w-[274px] shrink-0 gap-4 self-start sticky top-[70px]">
+          <div className="bento-card p-4 flex flex-col gap-2">
+            <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-muted/80 px-2.5 mb-1">Modul Operasional</span>
+            <nav className="flex flex-col gap-1">
+              <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-soft to-indigo-50 text-indigo-dark font-bold border border-indigo-200/60 shadow-xs transition-all">
+                <div className="w-7 h-7 rounded-lg bg-indigo text-white flex items-center justify-center shadow-xs">
+                  <span className="material-symbols-outlined text-[16px]">fact_check</span>
                 </div>
-                <span className="text-sm">Pre-Dispatch</span>
+                <span className="text-xs">Pre-Dispatch Release</span>
               </a>
-              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-pastel-blue hover:text-pastel-blue-dark transition-all font-medium">
-                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">inventory_2</span>
+              <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-muted hover:bg-slate-readonly hover:text-indigo transition-all font-semibold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-white border border-border flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[16px] text-slate-muted">inventory_2</span>
                 </div>
-                <span className="text-sm">Antrean Batch</span>
+                <span>Antrean Batch</span>
               </a>
-              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-pastel-peach hover:text-pastel-peach-dark transition-all font-medium">
-                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">scale</span>
+              <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-muted hover:bg-slate-readonly hover:text-amber transition-all font-semibold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-white border border-border flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[16px] text-slate-muted">scale</span>
                 </div>
-                <span className="text-sm">Timbangan</span>
+                <span>Timbangan</span>
               </a>
-              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-pastel-rose hover:text-pastel-rose-dark transition-all font-medium">
-                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">rule_folder</span>
+              <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-muted hover:bg-slate-readonly hover:text-rose transition-all font-semibold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-white border border-border flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[16px] text-slate-muted">rule_folder</span>
                 </div>
-                <span className="text-sm">Karantina</span>
+                <span>Karantina Mutu</span>
               </a>
-              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-pastel-lilac hover:text-pastel-lilac-dark transition-all font-medium">
-                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">verified</span>
+              <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-muted hover:bg-slate-readonly hover:text-emerald transition-all font-semibold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-white border border-border flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[16px] text-slate-muted">verified</span>
                 </div>
-                <span className="text-sm">Validasi CoA Lab</span>
+                <span>Validasi CoA Lab</span>
               </a>
-              <a href="#" className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-soft-text-muted hover:bg-[#F3F4F6] hover:text-soft-text-main transition-all font-medium">
-                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[18px] text-soft-text-muted">history_edu</span>
+              <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-muted hover:bg-slate-readonly hover:text-slate-text transition-all font-semibold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-white border border-border flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[16px] text-slate-muted">history_edu</span>
                 </div>
-                <span className="text-sm">Log Jejak Audit</span>
+                <span>Log Jejak Audit (ALCOA+)</span>
               </a>
             </nav>
           </div>
 
           {/* Terminal Card */}
-          <div className="bg-pastel-blue rounded-3xl p-5 shadow-soft border border-[#DCEBF8] flex flex-col gap-3">
+          <div className="bento-card p-4 border border-indigo-100 flex flex-col gap-2.5 bg-gradient-to-br from-white to-indigo-soft/30">
             <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shadow-sm text-pastel-blue-dark">
-                <span className="material-symbols-outlined text-[20px]">warehouse</span>
+              <div className="w-8 h-8 rounded-lg bg-indigo-soft text-indigo flex items-center justify-center shadow-xs">
+                <span className="material-symbols-outlined text-[18px]">warehouse</span>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-pastel-mint-dark shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-pastel-mint-dark"></span> ONLINE
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-soft text-emerald border border-emerald/20">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse"></span> ONLINE
               </span>
             </div>
             <div>
-              <h4 className="text-xs uppercase font-bold text-pastel-blue-dark tracking-wide">Terminal-04 Active</h4>
-              <p className="text-xs text-soft-text-muted mt-0.5">Gudang Produk Jadi Kosmetik</p>
+              <h4 className="text-xs uppercase font-extrabold text-slate-text tracking-wide">Terminal-04 Active</h4>
+              <p className="text-[11px] text-slate-muted mt-0.5">Gudang Produk Jadi Kosmetik</p>
             </div>
           </div>
 
-          {/* 4. Otoritas Validasi Bertugas (Dipindah ke Bawah Terminal-04 Active) */}
-          <div className="bg-pastel-peach/60 border border-[#FBEAD4] rounded-3xl p-5 shadow-soft flex flex-col gap-4">
+          {/* Otoritas Validasi Bertugas */}
+          <div className="bento-card p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-pastel-peach-dark shadow-xs">
-                  <span className="material-symbols-outlined text-[18px]">manage_accounts</span>
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-amber-soft flex items-center justify-center text-amber shadow-xs">
+                  <span className="material-symbols-outlined text-[16px]">manage_accounts</span>
                 </div>
-                <h3 className="text-sm font-bold text-soft-text-main">Otoritas Bertugas</h3>
+                <h3 className="text-xs font-bold text-slate-text">Otoritas Bertugas</h3>
               </div>
               <button
                 type="button"
                 onClick={handleRequestUserModal}
-                className="text-[11px] font-bold text-pastel-peach-dark hover:bg-white/80 transition-all flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl shadow-xs border border-[#F8E2C4]"
+                className="text-[11px] font-bold text-indigo hover:text-indigo-dark transition-all flex items-center gap-1 bg-indigo-soft px-2 py-1 rounded-lg border border-indigo-200/60"
                 title="Kelola & Tambah Akun Karyawan (Butuh PIN)"
               >
-                <span className="material-symbols-outlined text-[14px]">group_add</span>
+                <span className="material-symbols-outlined text-[13px]">group_add</span>
                 <span>Kelola Tim</span>
               </button>
             </div>
 
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               {/* Supervisor */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-white border border-[#F8E2C4] shadow-xs">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-readonly/60 border border-border/80">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-pastel-peach flex items-center justify-center text-pastel-peach-dark shrink-0">
-                    <span className="material-symbols-outlined text-[16px]">verified_user</span>
+                  <div className="w-7 h-7 rounded-lg bg-violet-soft flex items-center justify-center text-violet shrink-0">
+                    <span className="material-symbols-outlined text-[15px]">verified_user</span>
                   </div>
                   <div className="truncate">
-                    <h4 className="text-xs font-bold text-soft-text-main">
+                    <h4 className="text-xs font-bold text-slate-text">
                       {users.find(u => u.role === 'supervisor')?.name || 'Harris'}
                     </h4>
-                    <p className="text-[10px] text-soft-text-muted truncate">Supervisor Gudang ({users.find(u => u.role === 'supervisor')?.badge || 'SPV-01'})</p>
+                    <p className="text-[9.5px] text-slate-muted truncate">Supervisor Gudang ({users.find(u => u.role === 'supervisor')?.badge || 'SPV-01'})</p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pastel-mint text-pastel-mint-dark shrink-0">ONLINE</span>
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-soft text-emerald">READY</span>
               </div>
 
               {/* APJ */}
-              <div className="p-3 rounded-2xl bg-white border border-[#F8E2C4] shadow-xs flex flex-col gap-2">
+              <div className="p-2.5 rounded-xl bg-slate-readonly/60 border border-border/80 flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-pastel-lilac flex items-center justify-center text-pastel-lilac-dark shrink-0">
-                      <span className="material-symbols-outlined text-[16px]">medical_services</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-soft flex items-center justify-center text-emerald shrink-0">
+                      <span className="material-symbols-outlined text-[15px]">medical_services</span>
                     </div>
                     <div className="truncate">
-                      <h4 className="text-xs font-bold text-soft-text-main truncate">
+                      <h4 className="text-xs font-bold text-slate-text truncate">
                         {users.find(u => u.role === 'apj')?.name || 'apt. Fireli, S.Farm.'}
                       </h4>
-                      <p className="text-[9px] font-semibold text-pastel-lilac-dark uppercase tracking-wider">
-                        APJ Penanggung Jawab ({users.find(u => u.role === 'apj')?.badge || 'APJ-01'})
+                      <p className="text-[9px] font-semibold text-emerald uppercase tracking-wider">
+                        APJ ({users.find(u => u.role === 'apj')?.badge || 'APJ-01'})
                       </p>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-pastel-peach-dark text-[18px] shrink-0">policy</span>
+                  <span className="material-symbols-outlined text-slate-muted text-[16px] shrink-0">policy</span>
                 </div>
-                <div className="bg-pastel-peach/50 px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[11px]">
-                  <span className="text-[9px] text-soft-text-muted font-bold uppercase">SIPA BPOM:</span>
+                <div className="bg-white px-2 py-1 rounded-md flex items-center justify-between text-[10px] border border-border/60">
+                  <span className="text-[9px] text-slate-muted font-bold uppercase">SIPA:</span>
                   <span 
-                    className="font-mono text-[9px] font-semibold text-soft-text-main truncate ml-1" 
+                    className="font-mono text-[9px] font-semibold text-slate-text truncate ml-1" 
                     title={users.find(u => u.role === 'apj')?.sipa || '19920815/SIPA_32.73/2022/3012'}
                   >
                     {users.find(u => u.role === 'apj')?.sipa?.slice(0, 16) || '19920815/SIPA...'}...
@@ -754,19 +756,19 @@ export default function App() {
               </div>
 
               {/* Checkers Badge List */}
-              <div className="p-3 rounded-2xl bg-white border border-[#F8E2C4] shadow-xs flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-[10px] font-bold text-soft-text-muted uppercase">
+              <div className="p-2.5 rounded-xl bg-slate-readonly/60 border border-border/80 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between text-[9.5px] font-bold text-slate-muted uppercase">
                   <span>Petugas Checker ({users.filter(u => u.role === 'checker').length})</span>
-                  <span className="text-pastel-blue-dark">Staging Bay</span>
+                  <span className="text-indigo">Staging Bay</span>
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {users.filter(u => u.role === 'checker').map(chk => (
                     <span 
                       key={chk.id} 
-                      className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold border ${
+                      className={`px-2 py-0.5 rounded-md text-[9.5px] font-semibold border ${
                         activeUserId === chk.id 
-                          ? 'bg-pastel-blue text-pastel-blue-dark border-[#C5DFF4] font-bold ring-1 ring-pastel-blue-dark/20' 
-                          : 'bg-[#F6F8FC] text-soft-text-main border-soft-border'
+                          ? 'bg-indigo-soft text-indigo-dark border-indigo-300 font-bold' 
+                          : 'bg-white text-slate-text border-border'
                       }`}
                     >
                       {chk.name} ({chk.badge})
@@ -782,82 +784,82 @@ export default function App() {
         <main className="flex-1 min-w-0 flex flex-col gap-5 overflow-hidden">
           
           {/* ====================================================================
-              3. RINGKASAN DISPATCH HARI INI (Dipindah ke Paling Atas - Full Width)
+              3. RINGKASAN DISPATCH HARI INI (Top Overview Bento)
              ==================================================================== */}
-          <section className="bg-pastel-lilac/60 border border-[#E7DEFA] rounded-3xl p-6 shadow-soft flex flex-col gap-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-[#E7DEFA]/60">
+          <section className="bento-card p-6 flex flex-col gap-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shadow-xs text-pastel-lilac-dark">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-soft flex items-center justify-center text-indigo-dark shadow-xs">
                   <span className="material-symbols-outlined text-[20px]">query_stats</span>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-soft-text-main">Ringkasan Dispatch Hari Ini</h3>
-                  <span className="text-xs text-soft-text-muted">17 NOV 2026 • Realtime Sync Gudang Kosmetik</span>
+                  <h3 className="text-base font-extrabold text-slate-text">Ringkasan Dispatch Hari Ini</h3>
+                  <span className="text-xs text-slate-muted">17 NOV 2026 • Realtime Sync Gudang Kosmetik</span>
                 </div>
               </div>
 
               {/* Progress Bar Kesiapan Armada */}
-              <div className="flex items-center gap-3 bg-white/80 px-4 py-2 rounded-2xl border border-[#E7DEFA] shadow-xs">
-                <span className="text-xs font-bold text-soft-text-main">Kesiapan Armada:</span>
-                <span className="font-mono font-bold text-xs text-pastel-mint-dark">{readinessPercent}% ({countApproved}/{countTotal} Baris)</span>
-                <div className="w-28 sm:w-36 h-2.5 rounded-full bg-[#EFEFF5] overflow-hidden p-0.5">
-                  <div className="h-full rounded-full bg-pastel-mint-dark transition-all" style={{ width: `${readinessPercent}%` }}></div>
+              <div className="flex items-center gap-3 bg-white/90 px-4 py-2 rounded-2xl border border-border shadow-xs">
+                <span className="text-xs font-bold text-slate-text">Kesiapan Armada:</span>
+                <span className="font-mono font-bold text-xs text-emerald">{readinessPercent}% ({countApproved}/{countTotal} Baris)</span>
+                <div className="w-28 sm:w-36 h-2.5 rounded-full bg-slate-readonly overflow-hidden p-0.5 border border-border/60">
+                  <div className="h-full rounded-full bg-emerald transition-all duration-300" style={{ width: `${readinessPercent}%` }}></div>
                 </div>
               </div>
             </div>
 
             {/* Grid Metric Badges: 5 Tiles across full width */}
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
-              <div className="bg-white p-3.5 rounded-2xl border border-soft-border shadow-xs flex flex-col justify-between">
-                <div className="w-8 h-8 rounded-xl bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
+              <div className="kpi-card flex flex-col justify-between">
+                <div className="w-8 h-8 rounded-xl bg-indigo-soft flex items-center justify-center text-indigo-dark">
                   <span className="material-symbols-outlined text-[18px]">inventory</span>
                 </div>
                 <div className="mt-3">
-                  <span className="text-xs text-soft-text-muted block font-medium">Total Diperiksa</span>
-                  <span className="text-lg font-bold text-soft-text-main font-mono">{countTotal} Baris</span>
+                  <span className="kpi-label block">Total Diperiksa</span>
+                  <span className="kpi-num text-slate-text">{countTotal} <span className="text-xs font-semibold text-slate-muted">Baris</span></span>
                 </div>
               </div>
 
-              <div className="bg-white p-3.5 rounded-2xl border border-soft-border shadow-xs flex flex-col justify-between">
-                <div className="w-8 h-8 rounded-xl bg-pastel-lilac flex items-center justify-center text-pastel-lilac-dark">
+              <div className="kpi-card flex flex-col justify-between">
+                <div className="w-8 h-8 rounded-xl bg-violet-soft flex items-center justify-center text-violet">
                   <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
                 </div>
                 <div className="mt-3">
-                  <span className="text-xs text-soft-text-muted block font-medium">Menunggu SPV</span>
-                  <span className="text-lg font-bold text-pastel-lilac-dark font-mono">{countWaitingSpv} Baris</span>
+                  <span className="kpi-label block">Menunggu SPV</span>
+                  <span className="kpi-num text-violet">{countWaitingSpv} <span className="text-xs font-semibold text-slate-muted">Baris</span></span>
                 </div>
               </div>
 
-              <div className="bg-white p-3.5 rounded-2xl border border-soft-border shadow-xs flex flex-col justify-between">
-                <div className="w-8 h-8 rounded-xl bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
+              <div className="kpi-card flex flex-col justify-between">
+                <div className="w-8 h-8 rounded-xl bg-amber-soft flex items-center justify-center text-amber">
                   <span className="material-symbols-outlined text-[18px]">approval</span>
                 </div>
                 <div className="mt-3">
-                  <span className="text-xs text-soft-text-muted block font-medium">Menunggu APJ</span>
-                  <span className="text-lg font-bold text-pastel-blue-dark font-mono">{countWaitingApj} Baris</span>
+                  <span className="kpi-label block">Menunggu APJ</span>
+                  <span className="kpi-num text-amber">{countWaitingApj} <span className="text-xs font-semibold text-slate-muted">Baris</span></span>
                 </div>
               </div>
 
-              <div className="bg-pastel-mint p-3.5 rounded-2xl border border-[#D5EBDC] shadow-xs flex flex-col justify-between">
+              <div className="kpi-card border-emerald-300/80 bg-emerald-soft/30 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-pastel-mint-dark">
+                  <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-emerald shadow-2xs">
                     <span className="material-symbols-outlined text-[18px]">verified</span>
                   </div>
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-white text-pastel-mint-dark">SIAP KIRIM</span>
+                  <span className="badge st-selesai">SIAP KIRIM</span>
                 </div>
                 <div className="mt-2">
-                  <span className="text-lg font-extrabold text-pastel-mint-dark font-mono">{countApproved} Baris</span>
-                  <p className="text-[10px] text-pastel-mint-dark/80 font-medium">Tervalidasi APJ</p>
+                  <span className="kpi-num text-emerald">{countApproved} <span className="text-xs font-semibold text-emerald-800">Baris</span></span>
+                  <p className="kpi-sub text-emerald-800">Tervalidasi APJ</p>
                 </div>
               </div>
 
-              <div className="bg-pastel-rose p-3.5 rounded-2xl border border-[#FCD5D9] shadow-xs flex flex-col justify-between">
-                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-pastel-rose-dark">
+              <div className="kpi-card border-rose-300/80 bg-rose-soft/30 flex flex-col justify-between">
+                <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-rose shadow-2xs">
                   <span className="material-symbols-outlined text-[18px]">report_problem</span>
                 </div>
                 <div className="mt-2">
-                  <span className="text-xs text-pastel-rose-dark block font-bold">Deviasi (TS)</span>
-                  <span className="text-lg font-bold text-pastel-rose-dark font-mono">{countRejected} Baris</span>
+                  <span className="kpi-label text-rose block">Deviasi (TS)</span>
+                  <span className="kpi-num text-rose">{countRejected} <span className="text-xs font-semibold text-rose-800">Baris</span></span>
                 </div>
               </div>
             </div>
@@ -866,33 +868,33 @@ export default function App() {
           {/* ====================================================================
               1 & 2. CHECKLIST VERIFIKASI STATUS PRODUK JADI SEBELUM PENGIRIMAN
              ==================================================================== */}
-          <section className="bg-pastel-blue/60 border border-[#DDEAF6] rounded-3xl p-6 lg:p-7 shadow-soft">
+          <section className="blueprint-hero">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div className="flex items-start sm:items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-sm text-pastel-blue-dark shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-xs text-indigo shrink-0 border border-indigo-200">
                   <span className="material-symbols-outlined text-[30px]">verified_user</span>
                 </div>
                 <div className="flex flex-col">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-xl lg:text-2xl font-extrabold text-soft-text-main tracking-tight">
+                    <h1 className="text-xl lg:text-2xl font-extrabold text-slate-text tracking-tight">
                       Checklist Verifikasi Status Produk Jadi Sebelum Pengiriman
                     </h1>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-pastel-mint text-pastel-mint-dark shadow-xs">
-                      <span className="w-2 h-2 rounded-full bg-pastel-mint-dark animate-pulse"></span>
+                    <span className="cluster-pill">
+                      <span className="cluster-dot" aria-hidden="true"></span>
                       OPEN - AKTIF
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 sm:gap-4 flex-wrap text-xs text-soft-text-muted font-medium mt-2">
-                    <span className="bg-white/80 px-2.5 py-1 rounded-xl text-soft-text-main border border-[#E3EDF7]">
-                      No. Dok: <strong className="text-pastel-blue-dark font-mono">LOG-KSM-20261117-001</strong>
+                  <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap text-xs text-slate-muted font-medium mt-2">
+                    <span className="bg-white/90 px-3 py-1.5 rounded-xl text-slate-text border border-border shadow-2xs">
+                      No. Dok: <strong className="text-indigo font-mono">LOG-KSM-20261117-001</strong>
                     </span>
-                    <span className="bg-white/80 px-2.5 py-1 rounded-xl text-soft-text-main border border-[#E3EDF7]">
-                      SOP Ref: <strong className="font-mono text-soft-text-main">003.00/0002/GDG/K</strong>
+                    <span className="bg-white/90 px-3 py-1.5 rounded-xl text-slate-text border border-border shadow-2xs">
+                      SOP Ref: <strong className="font-mono text-slate-text">003.00/0002/GDG/K</strong>
                     </span>
-                    <span className="bg-white/80 px-2.5 py-1 rounded-xl text-soft-text-main border border-[#E3EDF7]">
+                    <span className="bg-white/90 px-3 py-1.5 rounded-xl text-slate-text border border-border shadow-2xs">
                       Tanggal: <strong>17 Nov 2026 (Shift 1)</strong>
                     </span>
-                    <span className="bg-white/80 px-2.5 py-1 rounded-xl text-soft-text-main border border-[#E3EDF7]">
+                    <span className="bg-white/90 px-3 py-1.5 rounded-xl text-slate-text border border-border shadow-2xs">
                       Area: <strong>Gudang Produk Jadi Kosmetik</strong>
                     </span>
                   </div>
@@ -904,21 +906,17 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-white/90 text-soft-text-main font-semibold text-xs transition-all shadow-sm border border-[#DDEAF6]"
+                  className="btn btn-primary btn-sm"
                 >
-                  <div className="w-6 h-6 rounded-lg bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
-                    <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-                  </div>
+                  <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
                   <span>Ekspor Berita Acara</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => alert('Label Staging Gudang Siap Dicetak ke Printer Zebra Barcode.')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-white/90 text-soft-text-main font-semibold text-xs transition-all shadow-sm border border-[#DDEAF6]"
+                  className="btn btn-soft btn-sm"
                 >
-                  <div className="w-6 h-6 rounded-lg bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
-                    <span className="material-symbols-outlined text-[16px]">print</span>
-                  </div>
+                  <span className="material-symbols-outlined text-[16px]">print</span>
                   <span>Cetak Label Staging</span>
                 </button>
               </div>
@@ -926,26 +924,26 @@ export default function App() {
           </section>
 
           {/* ====================================================================
-              5. FORM INPUT VERIFIKASI FISIK (Full Width - Lebar Sama dengan Tabel)
+              5. FORM INPUT VERIFIKASI FISIK (Full Width Bento Card)
              ==================================================================== */}
-          <section className="w-full bg-pastel-mint/50 border border-[#D5EBDC] rounded-3xl p-6 lg:p-7 shadow-soft flex flex-col justify-between">
+          <section className="bento-card p-6 lg:p-7 flex flex-col justify-between">
             <form onSubmit={handleAddRow} className="flex flex-col gap-5">
-              <div className="flex items-center justify-between bg-white/80 backdrop-blur-sm p-3.5 rounded-2xl border border-[#D6EADA] shadow-xs">
+              <div className="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-border shadow-xs">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-pastel-mint flex items-center justify-center text-pastel-mint-dark shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-soft flex items-center justify-center text-emerald shadow-xs">
                     <span className="material-symbols-outlined text-[22px]">assignment_turned_in</span>
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-soft-text-main">Form Input Verifikasi Fisik</h2>
-                    <p className="text-xs text-soft-text-muted font-medium">
-                      Petugas Checker: <strong className="text-soft-text-main">{activeUser.name} ({activeUser.badge})</strong>
+                    <h2 className="text-base font-bold text-slate-text">Form Input Verifikasi Fisik</h2>
+                    <p className="text-xs text-slate-muted font-medium">
+                      Petugas Checker: <strong className="text-slate-text">{activeUser.name} ({activeUser.badge})</strong>
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handlePassAllChecks}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pastel-mint text-pastel-mint-dark text-xs font-bold border border-[#C5E8CF] hover:bg-white transition"
+                  className="btn btn-emerald btn-sm"
                   title="Jalan pintas: Setujui semua jika fisik produk sempurna"
                 >
                   <span className="material-symbols-outlined text-[16px]">done_all</span>
@@ -955,12 +953,12 @@ export default function App() {
 
               {/* 4 Kolom Field Input Sejajar Horisontal */}
               <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3.5">
-                <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">Pilih Nama Produk</label>
+                <div className="flex flex-col gap-1.5 bg-white p-3.5 rounded-xl border border-border shadow-xs">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">Pilih Nama Produk</label>
                   <select
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
-                    className="w-full text-sm font-semibold text-soft-text-main border-none p-0 focus:ring-0 bg-transparent cursor-pointer"
+                    className="w-full text-sm font-semibold text-slate-text border-none p-0 focus:ring-0 bg-transparent cursor-pointer"
                   >
                     {products.map(p => (
                       <option key={p.id} value={p.id}>
@@ -970,38 +968,38 @@ export default function App() {
                   </select>
                 </div>
 
-                <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
+                <div className="flex flex-col gap-1.5 bg-white p-3.5 rounded-xl border border-border shadow-xs">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">Nomor Bets</label>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pastel-mint text-pastel-mint-dark">WAJIB</span>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">Nomor Bets</label>
+                    <span className="badge st-selesai text-[10px]">WAJIB</span>
                   </div>
                   <input
                     type="text"
                     placeholder="Contoh: FC-2026-11B"
                     value={batchNumber}
                     onChange={(e) => setBatchNumber(e.target.value)}
-                    className="w-full text-sm font-bold font-mono text-soft-text-main border-none p-0 focus:ring-0 bg-transparent"
+                    className="w-full text-sm font-bold font-mono text-slate-text border-none p-0 focus:ring-0 bg-transparent"
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">No. Analisa QC (CoA)</label>
+                <div className="flex flex-col gap-1.5 bg-white p-3.5 rounded-xl border border-border shadow-xs">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">No. Analisa QC (CoA)</label>
                   <input
                     type="text"
                     placeholder="Contoh: QC/KSM/26/1105"
                     value={qcAnalysisNumber}
                     onChange={(e) => setQcAnalysisNumber(e.target.value)}
-                    className="w-full text-sm font-semibold font-mono text-soft-text-main border-none p-0 focus:ring-0 bg-transparent"
+                    className="w-full text-sm font-semibold font-mono text-slate-text border-none p-0 focus:ring-0 bg-transparent"
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">Tanggal Lulus QA Rilis</label>
+                <div className="flex flex-col gap-1.5 bg-white p-3.5 rounded-xl border border-border shadow-xs">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">Tanggal Lulus QA Rilis</label>
                   <input
                     type="date"
                     value={qaReleaseDate}
                     onChange={(e) => setQaReleaseDate(e.target.value)}
-                    className="w-full text-sm font-semibold font-mono text-soft-text-main border-none p-0 focus:ring-0 bg-transparent"
+                    className="w-full text-sm font-semibold font-mono text-slate-text border-none p-0 focus:ring-0 bg-transparent"
                   />
                 </div>
               </div>
@@ -1009,8 +1007,8 @@ export default function App() {
               {/* 8 Parameter Fisik (4 Kolom Rapi) */}
               <div className="flex flex-col gap-2 mt-1">
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-bold uppercase tracking-wide text-soft-text-main">8 Matriks Parameter Verifikasi CPKB</span>
-                  <span className="text-[11px] text-pastel-mint-dark font-semibold bg-white/70 px-2 py-0.5 rounded-full border border-[#D5EBDC]">
+                  <span className="text-xs font-bold uppercase tracking-wide text-slate-text">8 Matriks Parameter Verifikasi CPKB</span>
+                  <span className="text-[11px] text-emerald-800 font-bold bg-emerald-soft px-2.5 py-0.5 rounded-full border border-emerald-200">
                     OPSI A: WAJIB DIPERIKSA
                   </span>
                 </div>
@@ -1026,19 +1024,19 @@ export default function App() {
                     { title: '7. Bebas Fisik Reject', sub: 'Karton bersih tanpa cacat' },
                     { title: '8. Catatan Release QA', sub: 'Status tercatat released' },
                   ].map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-white border border-soft-border shadow-xs">
+                    <div key={idx} className="stage-card">
                       <div className="flex flex-col pr-1">
-                        <span className="text-xs font-bold text-soft-text-main leading-snug">{item.title}</span>
-                        <span className="text-[10px] text-soft-text-muted">{item.sub}</span>
+                        <span className="text-xs font-bold text-slate-text leading-snug">{item.title}</span>
+                        <span className="text-[10px] text-slate-muted">{item.sub}</span>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
                           onClick={() => handleCheckToggle(idx, true)}
-                          className={`h-8 px-2.5 rounded-xl font-mono text-xs font-bold inline-flex items-center gap-0.5 transition ${
+                          className={`h-8 px-2.5 rounded-lg font-mono text-xs font-bold inline-flex items-center gap-0.5 transition ${
                             checks[idx] === true
-                              ? 'bg-pastel-mint text-pastel-mint-dark border border-[#C5E8CF] shadow-xs'
-                              : 'bg-[#F6F8FC] text-soft-text-muted hover:bg-pastel-mint hover:text-pastel-mint-dark'
+                              ? 'bg-emerald text-white shadow-xs'
+                              : 'bg-slate-readonly text-slate-muted hover:bg-emerald-soft hover:text-emerald-800'
                           }`}
                         >
                           <span className="material-symbols-outlined text-[15px]">check</span>S
@@ -1046,10 +1044,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => handleCheckToggle(idx, false)}
-                          className={`h-8 px-2 rounded-xl font-mono text-xs font-bold inline-flex items-center gap-0.5 transition ${
+                          className={`h-8 px-2.5 rounded-lg font-mono text-xs font-bold inline-flex items-center gap-0.5 transition ${
                             checks[idx] === false
-                              ? 'bg-pastel-rose-dark text-white shadow-xs'
-                              : 'bg-[#F6F8FC] text-soft-text-muted hover:bg-pastel-rose hover:text-pastel-rose-dark'
+                              ? 'bg-rose text-white shadow-xs'
+                              : 'bg-slate-readonly text-slate-muted hover:bg-rose-soft hover:text-rose'
                           }`}
                         >
                           TS
@@ -1062,8 +1060,8 @@ export default function App() {
 
               {/* Kolom Catatan jika ada TS */}
               {hasDiscrepancy && (
-                <div className="flex flex-col gap-1.5 bg-pastel-rose p-3.5 rounded-2xl border border-[#FCD5D9]">
-                  <span className="text-xs font-bold text-pastel-rose-dark flex items-center gap-1.5">
+                <div className="flex flex-col gap-1.5 bg-rose-soft/80 p-3.5 rounded-2xl border border-rose-300">
+                  <span className="text-xs font-bold text-rose flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[18px]">warning</span>
                     Catatan Temuan Ketidaksesuaian (Wajib Diisi):
                   </span>
@@ -1072,7 +1070,7 @@ export default function App() {
                     value={discrepancyNotes}
                     onChange={(e) => setDiscrepancyNotes(e.target.value)}
                     placeholder="Jelaskan detail parameter yang tidak sesuai (misal: kemasan bocor, nomor bets pudar)..."
-                    className="w-full text-xs rounded-xl border border-[#FCD5D9] p-2.5 bg-white text-soft-text-main focus:ring-0"
+                    className="w-full text-xs rounded-xl border border-rose-300 p-2.5 bg-white text-slate-text focus:ring-0"
                   />
                 </div>
               )}
@@ -1081,7 +1079,7 @@ export default function App() {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full h-12 bg-pastel-mint-dark hover:bg-[#286446] text-white font-bold text-sm rounded-2xl shadow-soft transition-all flex items-center justify-center gap-2"
+                  className="btn btn-emerald w-full h-12 text-sm shadow-md"
                 >
                   <span className="material-symbols-outlined text-[20px]">draw</span>
                   <span>Simpan Baris &amp; Kirim ke SPV (Paraf Otomatis Checker)</span>
@@ -1091,40 +1089,37 @@ export default function App() {
           </section>
 
           {/* ====================================================================
-              BENTO 4: TABEL LEMBAR VERIFIKASI (Full Width Card)
+              BENTO 4: TABEL LEMBAR VERIFIKASI (Full Width Bento Card)
              ==================================================================== */}
-          <section className="w-full bg-white rounded-3xl shadow-soft border border-soft-border p-6 lg:p-7 flex flex-col gap-5">
+          <section className="bento-card p-6 lg:p-7 flex flex-col gap-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2">
               <div>
-                <h3 className="text-lg font-bold text-soft-text-main">
+                <h3 className="text-lg font-extrabold text-slate-text">
                   Lembar Kerja Verifikasi Fisik Produk Jadi Sebelum Pengiriman
                 </h3>
-                <p className="text-xs text-soft-text-muted mt-0.5">
+                <p className="text-xs text-slate-muted mt-0.5">
                   SOP: 003.00/0002/GDG/K • Formulir Resmi Kontrol Mutu Distribusi Kosmetik
                 </p>
               </div>
 
               {/* Filter Pills & Search */}
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="inline-flex p-1 rounded-2xl bg-[#F6F8FC] border border-soft-border">
+                <div className="nav-pills">
                   {[
-                    { id: 'ALL', label: `Semua (${countTotal})` },
-                    { id: 'WAITING_SPV', label: `Menunggu SPV (${countWaitingSpv})` },
-                    { id: 'WAITING_APJ', label: `Menunggu APJ (${countWaitingApj})` },
-                    { id: 'RELEASED', label: `Rilis (${countApproved})` },
-                    { id: 'REJECTED', label: `Karantina (${countRejected})` }
+                    { id: 'ALL', label: 'Semua', count: countTotal },
+                    { id: 'WAITING_SPV', label: 'Menunggu SPV', count: countWaitingSpv },
+                    { id: 'WAITING_APJ', label: 'Menunggu APJ', count: countWaitingApj },
+                    { id: 'RELEASED', label: 'Rilis', count: countApproved },
+                    { id: 'REJECTED', label: 'Karantina', count: countRejected }
                   ].map(f => (
                     <button
                       key={f.id}
                       type="button"
                       onClick={() => setFilterStatus(f.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                        filterStatus === f.id
-                          ? 'bg-white text-soft-text-main font-bold shadow-xs'
-                          : 'text-soft-text-muted hover:text-soft-text-main'
-                      }`}
+                      className={`nav-btn ${filterStatus === f.id ? 'active' : ''}`}
                     >
-                      {f.label}
+                      <span>{f.label}</span>
+                      <span className="nav-count">{f.count}</span>
                     </button>
                   ))}
                 </div>
@@ -1135,18 +1130,18 @@ export default function App() {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Cari Bets / Produk / QC..."
-                    className="h-10 pl-9 pr-4 rounded-2xl bg-[#F6F8FC] border border-soft-border text-xs text-soft-text-main placeholder-soft-text-muted focus:ring-0 w-48 sm:w-56"
+                    className="h-10 pl-9 pr-4 rounded-xl bg-slate-readonly/80 border border-border text-xs text-slate-text placeholder-slate-muted focus:bg-white focus:border-indigo focus:ring-2 focus:ring-indigo/20 w-48 sm:w-56 transition"
                   />
-                  <span className="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-soft-text-muted">search</span>
+                  <span className="material-symbols-outlined absolute left-2.5 top-2.5 text-[18px] text-slate-muted">search</span>
                 </div>
               </div>
             </div>
 
             {/* Table */}
-            <div className="w-full overflow-x-auto">
+            <div className="w-full overflow-x-auto rounded-xl border border-border bg-white shadow-2xs">
               <table className="w-full text-left border-collapse text-xs min-w-[1050px]">
                 <thead>
-                  <tr className="bg-[#F8FAFD] text-soft-text-muted uppercase text-[11px] font-bold tracking-wider rounded-2xl border-y border-soft-border">
+                  <tr className="bg-[#F8FAFC] text-slate-muted uppercase text-[10.5px] font-bold tracking-wider border-b border-border">
                     <th className="py-3 px-3.5 w-12 text-center whitespace-nowrap">No</th>
                     <th className="py-3 px-3.5 w-20 whitespace-nowrap">Waktu</th>
                     <th className="py-3 px-3.5 min-w-[200px]">Nama Produk</th>
@@ -1160,38 +1155,38 @@ export default function App() {
                     <th className="py-3 px-3.5 min-w-[140px] whitespace-nowrap">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F4F9]">
+                <tbody className="divide-y divide-[#F1F5F9]">
                   {filteredRows.map((row) => (
                     <tr
                       key={row.id}
                       className={`transition-colors ${
                         row.row_status === 'APJ_APPROVED'
-                          ? 'hover:bg-pastel-mint/30'
+                          ? 'hover:bg-emerald-50/50'
                           : row.row_status === 'REJECTED'
-                          ? 'bg-pastel-rose/40 hover:bg-pastel-rose/60'
+                          ? 'bg-rose-50/40 hover:bg-rose-50/70'
                           : row.row_status === 'SPV_VERIFIED'
-                          ? 'hover:bg-pastel-blue/30'
-                          : 'hover:bg-[#F9FBFE]'
+                          ? 'hover:bg-violet-50/50'
+                          : 'hover:bg-slate-50/80'
                       }`}
                     >
-                      <td className="py-4 px-3.5 font-mono text-soft-text-muted text-center whitespace-nowrap">
+                      <td className="py-4 px-3.5 font-mono text-slate-muted text-center whitespace-nowrap">
                         {String(row.row_number).padStart(2, '0')}
                       </td>
-                      <td className="py-4 px-3.5 font-mono text-soft-text-main whitespace-nowrap">{row.time}</td>
+                      <td className="py-4 px-3.5 font-mono text-slate-text whitespace-nowrap">{row.time}</td>
                       <td className="py-4 px-3.5">
                         <div className="flex flex-col">
-                          <span className="font-bold text-soft-text-main leading-snug">{row.product_name}</span>
-                          <span className="text-[11px] text-soft-text-muted">{row.sku}</span>
+                          <span className="font-bold text-slate-text leading-snug">{row.product_name}</span>
+                          <span className="text-[11px] text-slate-muted">{row.sku}</span>
                           {row.discrepancy_notes && (
-                            <span className="text-[10px] text-pastel-rose-dark font-semibold mt-0.5">
+                            <span className="text-[10px] text-rose font-semibold mt-0.5">
                               ⚠️ {row.discrepancy_notes}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="py-4 px-3.5 font-mono font-bold text-soft-text-main whitespace-nowrap">{row.batch_number}</td>
-                      <td className="py-4 px-3.5 font-mono text-soft-text-muted whitespace-nowrap">{row.qc_analysis_number}</td>
-                      <td className="py-4 px-3.5 font-mono text-soft-text-muted whitespace-nowrap">{row.qa_release_date}</td>
+                      <td className="py-4 px-3.5 font-mono font-bold text-slate-text whitespace-nowrap">{row.batch_number}</td>
+                      <td className="py-4 px-3.5 font-mono text-slate-muted whitespace-nowrap">{row.qc_analysis_number}</td>
+                      <td className="py-4 px-3.5 font-mono text-slate-muted whitespace-nowrap">{row.qa_release_date}</td>
 
                       {/* 8 Checkpoint Fisik Pills */}
                       <td className="py-4 px-3.5">
@@ -1202,8 +1197,8 @@ export default function App() {
                               title={`Poin ${cIdx + 1}: ${isOk ? 'Sesuai (S)' : 'Tidak Sesuai (TS)'}`}
                               className={`w-5 h-5 rounded-full font-mono text-[10px] flex items-center justify-center font-bold shrink-0 ${
                                 isOk
-                                  ? 'bg-pastel-mint text-pastel-mint-dark'
-                                  : 'bg-pastel-rose-dark text-white ring-2 ring-pastel-rose-dark/30'
+                                  ? 'bg-emerald-soft text-emerald-800 border border-emerald-200'
+                                  : 'bg-rose text-white shadow-xs'
                               }`}
                             >
                               {isOk ? 'S' : 'TS'}
@@ -1215,8 +1210,8 @@ export default function App() {
                       {/* Paraf Checker */}
                       <td className="py-4 px-3.5 whitespace-nowrap">
                         <div className="flex flex-col">
-                          <span className="font-semibold text-soft-text-main">{row.checker_name}</span>
-                          <span className="font-mono text-[10px] text-soft-text-muted">{row.checker_time}</span>
+                          <span className="font-bold text-slate-text">{row.checker_name}</span>
+                          <span className="font-mono text-[10px] text-slate-muted">{row.checker_time}</span>
                         </div>
                       </td>
 
@@ -1224,36 +1219,36 @@ export default function App() {
                       <td className="py-4 px-3.5 whitespace-nowrap">
                         {row.spv_name ? (
                           <div className="flex flex-col">
-                            <span className="font-semibold text-soft-text-main">{row.spv_name}</span>
-                            <span className="font-mono text-[10px] text-soft-text-muted">{row.spv_time}</span>
+                            <span className="font-bold text-slate-text">{row.spv_name}</span>
+                            <span className="font-mono text-[10px] text-slate-muted">{row.spv_time}</span>
                           </div>
                         ) : activeRole === 'supervisor' && row.row_status === 'SUBMITTED' ? (
                           <button
                             type="button"
                             onClick={() => handleSpvApprove(row.id)}
-                            className="h-8 px-3 rounded-xl bg-pastel-lilac-dark text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs hover:bg-[#58467A] transition whitespace-nowrap"
+                            className="btn btn-violet btn-xs"
                           >
-                            <span className="material-symbols-outlined text-[15px]">done_all</span>
+                            <span className="material-symbols-outlined text-[14px]">done_all</span>
                             <span>Paraf SPV</span>
                           </button>
                         ) : (
-                          <span className="text-soft-text-muted text-[11px] italic">Menunggu SPV</span>
+                          <span className="text-slate-muted text-[11px] italic">Menunggu SPV</span>
                         )}
                       </td>
 
                       {/* Paraf APJ */}
                       <td className="py-4 px-3.5 whitespace-nowrap">
                         {row.apj_name ? (
-                          <div className="bg-pastel-mint px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1.5 border border-[#D5EBDC]">
-                            <span className="material-symbols-outlined text-pastel-mint-dark text-[16px]">verified</span>
+                          <div className="bg-emerald-soft/80 px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1.5 border border-emerald-200">
+                            <span className="material-symbols-outlined text-emerald text-[16px]">verified</span>
                             <div className="flex flex-col leading-tight">
-                              <span className="text-[10px] font-bold text-pastel-mint-dark">APPROVED APJ</span>
-                              <span className="font-mono text-[9px] text-pastel-mint-dark">{row.apj_name} ({row.apj_time})</span>
+                              <span className="text-[10px] font-bold text-emerald-800">APPROVED APJ</span>
+                              <span className="font-mono text-[9px] text-emerald-700">{row.apj_name} ({row.apj_time})</span>
                             </div>
                           </div>
                         ) : row.row_status === 'REJECTED' ? (
                           <div className="flex flex-col gap-1 items-start">
-                            <span className="text-pastel-rose-dark font-bold text-[11px] inline-flex items-center gap-1">
+                            <span className="text-rose font-bold text-[11px] inline-flex items-center gap-1">
                               <span className="material-symbols-outlined text-[14px]">lock</span>
                               DITAHAN (MUTU)
                             </span>
@@ -1262,14 +1257,14 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenDisposition(row)}
-                                className="h-7 px-2.5 rounded-lg bg-pastel-rose-dark text-white font-semibold text-[10px] inline-flex items-center gap-1 shadow-xs hover:bg-[#972D3E] transition whitespace-nowrap"
+                                className="btn btn-rose btn-xs"
                               >
                                 <span className="material-symbols-outlined text-[13px]">gavel</span>
                                 <span>Disposisi Mutu</span>
                               </button>
                             )}
                             {row.disposition_action && (
-                              <span className="text-[10px] text-soft-text-muted font-medium">
+                              <span className="text-[10px] text-slate-muted font-medium">
                                 Oleh: {row.disposition_by?.split(' ')[0] || 'QA'}
                               </span>
                             )}
@@ -1278,13 +1273,13 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => handleApjApprove(row.id)}
-                            className="h-8 px-3 rounded-xl bg-pastel-blue-dark text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs hover:bg-[#205185] transition whitespace-nowrap"
+                            className="btn btn-emerald btn-xs"
                           >
-                            <span className="material-symbols-outlined text-[15px]">draw</span>
+                            <span className="material-symbols-outlined text-[14px]">draw</span>
                             <span>Setujui APJ</span>
                           </button>
                         ) : (
-                          <span className="text-soft-text-muted text-[11px] italic">
+                          <span className="text-slate-muted text-[11px] italic">
                             {row.row_status === 'SUBMITTED' ? 'Menunggu SPV' : 'Menunggu APJ'}
                           </span>
                         )}
@@ -1293,27 +1288,19 @@ export default function App() {
                       {/* Badge Status Baris */}
                       <td className="py-4 px-3.5 whitespace-nowrap">
                         {row.row_status === 'APJ_APPROVED' && (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-mint text-pastel-mint-dark inline-block">
-                            SIAP RILIS
-                          </span>
+                          <span className="badge st-selesai">SIAP RILIS</span>
                         )}
                         {row.row_status === 'SPV_VERIFIED' && (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-blue text-pastel-blue-dark inline-block">
-                            MENUNGGU APJ
-                          </span>
+                          <span className="badge st-kirim">MENUNGGU APJ</span>
                         )}
                         {row.row_status === 'SUBMITTED' && (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-lilac text-pastel-lilac-dark inline-block">
-                            MENUNGGU SPV
-                          </span>
+                          <span className="badge st-spv">MENUNGGU SPV</span>
                         )}
                         {row.row_status === 'REJECTED' && (
                           <div className="flex flex-col items-start gap-1">
-                            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-pastel-rose text-pastel-rose-dark border border-[#FCD5D9] inline-block">
-                              KARANTINA
-                            </span>
+                            <span className="badge st-batal">KARANTINA</span>
                             {row.disposition_action && (
-                              <span className="text-[10px] font-bold text-pastel-rose-dark bg-white px-2 py-0.5 rounded-md border border-[#FCD5D9] shadow-2xs">
+                              <span className="text-[10px] font-bold text-rose bg-white px-2 py-0.5 rounded-md border border-rose-200 shadow-2xs">
                                 ↳ {row.disposition_action}
                               </span>
                             )}
@@ -1326,7 +1313,7 @@ export default function App() {
               </table>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-soft-border text-soft-text-muted text-xs flex-wrap gap-2">
+            <div className="flex items-center justify-between pt-2 border-t border-border text-slate-muted text-xs flex-wrap gap-2">
               <span className="font-medium">Menampilkan {filteredRows.length} dari {countTotal} Total Baris Verifikasi Bets Hari Ini</span>
             </div>
           </section>
@@ -1334,19 +1321,19 @@ export default function App() {
           {/* ====================================================================
               BENTO 5: AUDIT TRAIL & LOG AKTIVITAS (Real-Time WIB)
              ==================================================================== */}
-          <section className="w-full bg-white rounded-3xl shadow-soft border border-soft-border p-6 lg:p-7 flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-1">
+          <section className="bento-card p-6 lg:p-7 flex flex-col gap-4">
+            <div className="flex items-center justify-between pb-2 border-b border-border/70">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-pastel-blue flex items-center justify-center text-pastel-blue-dark shadow-xs">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-soft flex items-center justify-center text-indigo-dark shadow-xs">
                   <span className="material-symbols-outlined text-[20px]">history</span>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-soft-text-main">Log Aktivitas &amp; Jejak Audit Kepatuhan CPKB (Real-Time WIB)</h3>
-                  <p className="text-xs text-soft-text-muted">Integritas data kepatuhan BPOM teregistrasi otomatis</p>
+                  <h3 className="text-base font-extrabold text-slate-text">Log Aktivitas &amp; Jejak Audit Kepatuhan CPKB (Real-Time WIB)</h3>
+                  <p className="text-xs text-slate-muted">Integritas data kepatuhan BPOM teregistrasi otomatis</p>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-pastel-mint text-pastel-mint-dark">
-                <span className="w-2 h-2 rounded-full bg-pastel-mint-dark"></span>
+              <div className="cluster-pill">
+                <span className="cluster-dot" aria-hidden="true"></span>
                 <span>Audit Trail Encrypted</span>
               </div>
             </div>
@@ -1355,26 +1342,18 @@ export default function App() {
               {auditLogs.map((log) => (
                 <div
                   key={log.id}
-                  className={`flex items-start gap-3.5 p-3 rounded-2xl transition border ${
-                    log.theme === 'rose'
-                      ? 'bg-pastel-rose/50 border-[#FCD5D9]'
-                      : log.theme === 'peach'
-                      ? 'bg-pastel-peach/40 border-[#FBEAD4]'
-                      : log.theme === 'mint'
-                      ? 'bg-pastel-mint/50 border-[#D5EBDC]'
-                      : 'bg-pastel-blue/40 border-[#E0EEFA]'
-                  }`}
+                  className="bg-white border border-border p-3.5 rounded-xl flex items-start gap-3.5 shadow-2xs transition hover:border-slate-300"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-soft-text-main shadow-xs shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-slate-readonly flex items-center justify-center text-slate-text shadow-2xs shrink-0 mt-0.5">
                     <span className="material-symbols-outlined text-[16px]">
                       {log.theme === 'rose' ? 'warning' : log.theme === 'mint' ? 'verified' : 'edit_note'}
                     </span>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-1 text-xs">
-                    <div className="text-soft-text-main">
-                      <span className="font-mono font-bold text-soft-text-main">{log.time}</span> • <span className="font-bold">{log.user}</span> {log.action}
+                    <div className="text-slate-text">
+                      <span className="font-mono font-bold text-slate-text">{log.time}</span> • <span className="font-bold">{log.user}</span> {log.action}
                     </div>
-                    <span className="text-[11px] font-medium text-soft-text-main shrink-0 bg-white/70 px-2 py-0.5 rounded-lg border border-soft-border">
+                    <span className="badge st-diminta text-[10.5px] shrink-0">
                       {log.badge}
                     </span>
                   </div>
@@ -1389,35 +1368,35 @@ export default function App() {
           MODAL DIALOG: DISPOSISI MUTU PRODUK KARANTINA (SOP CPKB / BPOM)
          ==================================================================== */}
       {isDispositionModalOpen && selectedDispositionRow && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg bg-white rounded-3xl shadow-card-lift border border-[#FCD5D9] p-6 lg:p-7 flex flex-col gap-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-rose-200 p-6 lg:p-7 flex flex-col gap-5">
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-soft-border">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-pastel-rose flex items-center justify-center text-pastel-rose-dark shadow-xs">
+                <div className="w-10 h-10 rounded-2xl bg-rose-soft flex items-center justify-center text-rose shadow-xs">
                   <span className="material-symbols-outlined text-[22px]">gavel</span>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-soft-text-main">Disposisi Mutu Produk Karantina</h3>
-                  <p className="text-xs text-soft-text-muted">Prosedur Investigasi Deviasi Sesuai CPKB / BPOM</p>
+                  <h3 className="text-base font-extrabold text-slate-text">Disposisi Mutu Produk Karantina</h3>
+                  <p className="text-xs text-slate-muted">Prosedur Investigasi Deviasi Sesuai CPKB / BPOM</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsDispositionModalOpen(false)}
-                className="w-8 h-8 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] flex items-center justify-center text-soft-text-muted transition"
+                className="w-8 h-8 rounded-xl bg-slate-readonly hover:bg-slate-200 flex items-center justify-center text-slate-muted transition"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
             {/* Product & Deviation Info */}
-            <div className="bg-pastel-rose/50 p-3.5 rounded-2xl border border-[#FCD5D9] flex flex-col gap-1.5 text-xs">
-              <div className="flex justify-between font-bold text-soft-text-main">
+            <div className="bg-rose-soft/50 p-3.5 rounded-2xl border border-rose-200 flex flex-col gap-1.5 text-xs">
+              <div className="flex justify-between font-bold text-slate-text">
                 <span>{selectedDispositionRow.product_name}</span>
-                <span className="font-mono text-pastel-rose-dark">Bets: {selectedDispositionRow.batch_number}</span>
+                <span className="font-mono text-rose">Bets: {selectedDispositionRow.batch_number}</span>
               </div>
-              <p className="text-[11px] text-pastel-rose-dark font-medium">
+              <p className="text-[11px] text-rose font-medium">
                 <strong>Temuan Deviasi:</strong> {selectedDispositionRow.discrepancy_notes || 'Terdapat parameter Tidak Sesuai (TS).'}
               </p>
             </div>
@@ -1425,13 +1404,13 @@ export default function App() {
             {/* Disposition Form */}
             <div className="flex flex-col gap-3.5">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">
                   Keputusan Tindakan Disposisi Mutu
                 </label>
                 <select
                   value={dispositionType}
                   onChange={(e) => setDispositionType(e.target.value)}
-                  className="w-full text-xs font-semibold rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0 cursor-pointer"
+                  className="w-full text-xs font-semibold rounded-xl border border-border p-2.5 bg-white text-slate-text focus:border-indigo focus:ring-2 focus:ring-indigo/20 cursor-pointer"
                 >
                   <option value="REWORK">1. REWORK / KEMAS ULANG (Kirim ke Bagian Pengemasan untuk ganti kemasan/seal)</option>
                   <option value="REJECT_DESTROY">2. REJECT MUTLAK (Ajukan Berita Acara Pemusnahan Produk Cacat)</option>
@@ -1440,39 +1419,39 @@ export default function App() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
-                  Catatan Tindakan Koreksi & Pencegahan (CAPA / Keterangan Penanganan)
+                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">
+                  Catatan Tindakan Koreksi &amp; Pencegahan (CAPA / Keterangan Penanganan)
                 </label>
                 <textarea
                   rows="3"
                   value={dispositionNotes}
                   onChange={(e) => setDispositionNotes(e.target.value)}
                   placeholder="Contoh: Seluruh karton 1 lot diperiksa ulang. Produk dengan seal rusak dipisahkan untuk re-sealing di ruang kemas sekunder..."
-                  className="w-full text-xs rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0"
+                  className="w-full text-xs rounded-xl border border-border p-2.5 bg-white text-slate-text focus:border-indigo focus:ring-2 focus:ring-indigo/20"
                 />
               </div>
 
-              <div className="bg-[#F6F8FC] p-3 rounded-2xl border border-soft-border flex items-center justify-between text-xs">
-                <span className="text-soft-text-muted font-medium">Pejabat yang Menandatangani:</span>
-                <span className="font-bold text-soft-text-main">
+              <div className="bg-slate-readonly p-3 rounded-2xl border border-border flex items-center justify-between text-xs">
+                <span className="text-slate-muted font-medium">Pejabat yang Menandatangani:</span>
+                <span className="font-bold text-slate-text">
                   {activeUser.name} ({activeUser.roleLabel} - {activeUser.badge})
                 </span>
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border">
               <button
                 type="button"
                 onClick={() => setIsDispositionModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] text-soft-text-muted font-semibold text-xs transition"
+                className="btn btn-soft btn-sm"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleSaveDisposition}
-                className="px-5 py-2 rounded-xl bg-pastel-rose-dark hover:bg-[#972D3E] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
+                className="btn btn-rose btn-sm"
               >
                 <span className="material-symbols-outlined text-[16px]">verified</span>
                 <span>Simpan Berita Acara Disposisi</span>
@@ -1486,23 +1465,23 @@ export default function App() {
           MODAL DIALOG: KELOLA AKUN TIM & TAMBAH KARYAWAN BARU
          ==================================================================== */}
       {isUserModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-2xl bg-white rounded-3xl shadow-card-lift border border-[#E7DEFA] p-6 lg:p-7 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-border p-6 lg:p-7 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-soft-border">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-pastel-peach flex items-center justify-center text-pastel-peach-dark shadow-xs">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-soft flex items-center justify-center text-indigo shadow-xs">
                   <span className="material-symbols-outlined text-[22px]">manage_accounts</span>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-soft-text-main">Manajemen Tim Checklist &amp; Karyawan</h3>
-                  <p className="text-xs text-soft-text-muted">PT. Roi Surya Prima Farma • Gudang Produk Jadi Kosmetik</p>
+                  <h3 className="text-base font-extrabold text-slate-text">Manajemen Tim Checklist &amp; Karyawan</h3>
+                  <p className="text-xs text-slate-muted">PT. Roi Surya Prima Farma • Gudang Produk Jadi Kosmetik</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsUserModalOpen(false)}
-                className="w-8 h-8 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] flex items-center justify-center text-soft-text-muted transition"
+                className="w-8 h-8 rounded-xl bg-slate-readonly hover:bg-slate-200 flex items-center justify-center text-slate-muted transition"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
@@ -1511,10 +1490,11 @@ export default function App() {
             {/* Bagian 1: Daftar Karyawan Saat Ini */}
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-soft-text-muted">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-muted">
                   Daftar Anggota Tim Terdaftar ({users.length} Orang)
                 </span>
-                <span className="text-[11px] font-semibold text-pastel-mint-dark bg-pastel-mint px-2.5 py-0.5 rounded-full">
+                <span className="cluster-pill text-[11px] py-1 px-3">
+                  <span className="cluster-dot" aria-hidden="true"></span>
                   Status: Siap Bertugas
                 </span>
               </div>
@@ -1523,33 +1503,33 @@ export default function App() {
                 {users.map(u => {
                   const isCurrent = u.id === activeUserId;
                   const roleBg = 
-                    u.role === 'apj' ? 'bg-pastel-mint/40 border-[#CBEAD7] text-pastel-mint-dark' :
-                    u.role === 'supervisor' ? 'bg-pastel-lilac/40 border-[#E5DBFA] text-pastel-lilac-dark' :
-                    'bg-pastel-blue/40 border-[#D2E7F8] text-pastel-blue-dark';
+                    u.role === 'apj' ? 'bg-emerald-soft text-emerald-800 border-emerald-300' :
+                    u.role === 'supervisor' ? 'bg-violet-soft text-violet-dark border-violet-300' :
+                    'bg-indigo-soft text-indigo-dark border-indigo-300';
 
                   return (
                     <div 
                       key={u.id}
                       className={`p-3 rounded-2xl border flex items-center justify-between transition-all ${
                         isCurrent 
-                          ? 'border-pastel-mint-dark/50 bg-[#F4FAF6] shadow-xs ring-1 ring-pastel-mint-dark/30' 
-                          : 'border-soft-border bg-[#FBFBFE] hover:bg-white'
+                          ? 'border-indigo bg-indigo-soft/30 shadow-xs ring-1 ring-indigo/30' 
+                          : 'border-border bg-white hover:border-slate-300'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${roleBg}`}>
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs border ${roleBg}`}>
                           {u.badge}
                         </div>
                         <div className="flex flex-col">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-soft-text-main">{u.name}</span>
+                            <span className="text-xs font-bold text-slate-text">{u.name}</span>
                             {isCurrent && (
-                              <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-pastel-mint text-pastel-mint-dark">
+                              <span className="badge st-selesai text-[9px] py-0.5 px-1.5">
                                 AKTIF
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-soft-text-muted font-medium">
+                          <span className="text-[10px] text-slate-muted font-medium">
                             {u.roleLabel} {u.sipa ? `• SIPA: ${u.sipa.slice(0, 15)}...` : ''}
                           </span>
                         </div>
@@ -1559,10 +1539,10 @@ export default function App() {
                         onClick={() => {
                           setActiveUserId(u.id);
                         }}
-                        className={`text-[10px] font-bold px-2 py-1 rounded-xl transition ${
+                        className={`text-[10px] font-bold px-2.5 py-1 rounded-xl transition ${
                           isCurrent
-                            ? 'bg-pastel-mint-dark text-white cursor-default'
-                            : 'bg-white text-soft-text-main border border-soft-border hover:bg-pastel-blue hover:text-pastel-blue-dark'
+                            ? 'bg-indigo text-white cursor-default'
+                            : 'btn btn-soft btn-xs'
                         }`}
                       >
                         {isCurrent ? 'Dipakai' : 'Pilih'}
@@ -1574,31 +1554,31 @@ export default function App() {
             </div>
 
             {/* Bagian 2: Formulir Tambah Karyawan Baru */}
-            <div className="pt-2 border-t border-soft-border flex flex-col gap-3">
+            <div className="pt-2 border-t border-border flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-soft-text-muted">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-muted">
                   + Pendaftaran Karyawan Baru
                 </span>
-                <span className="text-[10px] text-soft-text-muted italic">
+                <span className="text-[10px] text-slate-muted italic">
                   Otoritas: Supervisor / APJ
                 </span>
               </div>
 
               {activeRole !== 'supervisor' && activeRole !== 'apj' ? (
-                <div className="p-3.5 rounded-2xl bg-pastel-peach/50 border border-[#FBEAD4] text-xs text-soft-text-main flex items-start gap-2.5">
-                  <span className="material-symbols-outlined text-pastel-peach-dark text-[18px] shrink-0 mt-0.5">shield</span>
+                <div className="p-3.5 rounded-2xl bg-amber-soft/60 border border-amber-300 text-xs text-slate-text flex items-start gap-2.5">
+                  <span className="material-symbols-outlined text-amber text-[18px] shrink-0 mt-0.5">shield</span>
                   <div>
-                    <strong className="block text-pastel-peach-dark font-bold">Kewenangan Terbatas (Segregation of Duties)</strong>
-                    <p className="text-[11px] text-soft-text-muted mt-0.5">
+                    <strong className="block text-amber font-bold">Kewenangan Terbatas (Segregation of Duties)</strong>
+                    <p className="text-[11px] text-slate-muted mt-0.5">
                       Pendaftaran karyawan baru hanya dapat disahkan oleh <strong>Supervisor (Harris)</strong> atau <strong>APJ (Fireli)</strong> sesuai SOP CPKB. Silakan ganti profil Anda ke Supervisor/APJ di atas jika ingin mendaftarkan personel baru.
                     </p>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleAddUser} className="bg-[#F8FAFD] p-4 rounded-2xl border border-soft-border flex flex-col gap-3.5">
+                <form onSubmit={handleAddUser} className="bg-[#F8FAFC] p-4 rounded-2xl border border-border flex flex-col gap-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="flex flex-col gap-1 sm:col-span-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">
                         Nama Lengkap Karyawan
                       </label>
                       <input
@@ -1607,18 +1587,18 @@ export default function App() {
                         value={newUserName}
                         onChange={(e) => setNewUserName(e.target.value)}
                         required
-                        className="w-full text-xs font-semibold rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0"
+                        className="w-full text-xs font-semibold rounded-xl border border-border p-2.5 bg-white text-slate-text focus:border-indigo focus:ring-2 focus:ring-indigo/20"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">
                         Peran / Jabatan
                       </label>
                       <select
                         value={newUserRole}
                         onChange={(e) => setNewUserRole(e.target.value)}
-                        className="w-full text-xs font-semibold rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0 cursor-pointer"
+                        className="w-full text-xs font-semibold rounded-xl border border-border p-2.5 bg-white text-slate-text focus:border-indigo focus:ring-2 focus:ring-indigo/20 cursor-pointer"
                       >
                         <option value="checker">Checker (Gudang)</option>
                         <option value="supervisor">Supervisor</option>
@@ -1629,7 +1609,7 @@ export default function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="flex flex-col gap-1">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">
                         Kode Badge / NIK (Opsional)
                       </label>
                       <input
@@ -1640,13 +1620,13 @@ export default function App() {
                         }
                         value={newUserBadge}
                         onChange={(e) => setNewUserBadge(e.target.value)}
-                        className="w-full text-xs font-semibold font-mono rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0"
+                        className="w-full text-xs font-semibold font-mono rounded-xl border border-border p-2.5 bg-white text-slate-text focus:border-indigo focus:ring-2 focus:ring-indigo/20"
                       />
                     </div>
 
                     {newUserRole === 'apj' && (
                       <div className="flex flex-col gap-1">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-slate-muted">
                           Nomor SIPA BPOM (Wajib untuk APJ)
                         </label>
                         <input
@@ -1654,19 +1634,19 @@ export default function App() {
                           placeholder="Contoh: 19950512/SIPA_32.73/2023/4015"
                           value={newUserSipa}
                           onChange={(e) => setNewUserSipa(e.target.value)}
-                          className="w-full text-xs font-semibold font-mono rounded-xl border border-soft-border p-2.5 bg-white text-soft-text-main focus:ring-0"
+                          className="w-full text-xs font-semibold font-mono rounded-xl border border-border p-2.5 bg-white text-slate-text focus:border-indigo focus:ring-2 focus:ring-indigo/20"
                         />
                       </div>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[10px] text-soft-text-muted">
+                    <span className="text-[10px] text-slate-muted">
                       Terdaftar oleh: <strong>{activeUser.name} ({activeUser.roleLabel})</strong>
                     </span>
                     <button
                       type="submit"
-                      className="px-4 py-2.5 rounded-xl bg-pastel-mint-dark hover:bg-[#286446] text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
+                      className="btn btn-emerald btn-sm"
                     >
                       <span className="material-symbols-outlined text-[16px]">person_add</span>
                       <span>Daftarkan Akun Karyawan</span>
@@ -1677,11 +1657,11 @@ export default function App() {
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end pt-2 border-t border-soft-border">
+            <div className="flex items-center justify-end pt-2 border-t border-border">
               <button
                 type="button"
                 onClick={() => setIsUserModalOpen(false)}
-                className="px-5 py-2 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] text-soft-text-main font-semibold text-xs transition"
+                className="btn btn-soft btn-sm"
               >
                 Tutup
               </button>
@@ -1694,26 +1674,26 @@ export default function App() {
           MODAL DIALOG: PIN AUTENTIKASI AKSES (Keamanan Operasional CPKB)
          ==================================================================== */}
       {isPinModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-sm bg-white rounded-3xl shadow-card-lift border border-soft-border p-7 flex flex-col gap-5">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-border p-7 flex flex-col gap-5">
             {/* Header Modal PIN */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs ${
-                  isAddUserPinRequired ? 'bg-pastel-peach text-pastel-peach-dark' :
-                  (users.find(u => u.id === pendingSwitchUserId)?.role === 'apj' ? 'bg-pastel-mint text-pastel-mint-dark' :
-                  users.find(u => u.id === pendingSwitchUserId)?.role === 'supervisor' ? 'bg-pastel-lilac text-pastel-lilac-dark' :
-                  'bg-pastel-blue text-pastel-blue-dark')
+                  isAddUserPinRequired ? 'bg-amber-soft text-amber' :
+                  (users.find(u => u.id === pendingSwitchUserId)?.role === 'apj' ? 'bg-emerald-soft text-emerald' :
+                  users.find(u => u.id === pendingSwitchUserId)?.role === 'supervisor' ? 'bg-violet-soft text-violet' :
+                  'bg-indigo-soft text-indigo')
                 }`}>
                   <span className="material-symbols-outlined text-[22px]">
                     {isAddUserPinRequired ? 'group_add' : 'lock'}
                   </span>
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-soft-text-main">
+                  <h3 className="text-sm font-extrabold text-slate-text">
                     {isAddUserPinRequired ? 'Konfirmasi Identitas' : 'Verifikasi Akses'}
                   </h3>
-                  <p className="text-[11px] text-soft-text-muted mt-0.5">
+                  <p className="text-[11px] text-slate-muted mt-0.5">
                     {isAddUserPinRequired
                       ? `PIN ${activeUser.roleLabel} ${activeUser.name}`
                       : `Masuk sebagai: ${users.find(u => u.id === pendingSwitchUserId)?.name || ''}`
@@ -1724,7 +1704,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => { setIsPinModalOpen(false); setPinInput(''); setPinError(''); setPinAttempts(0); }}
-                className="w-8 h-8 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] flex items-center justify-center text-soft-text-muted transition"
+                className="w-8 h-8 rounded-xl bg-slate-readonly hover:bg-slate-200 flex items-center justify-center text-slate-muted transition"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
@@ -1739,20 +1719,20 @@ export default function App() {
                     className={`w-4 h-4 rounded-full border-2 transition-all duration-150 ${
                       pinInput.length > i
                         ? pinError
-                          ? 'bg-pastel-rose-dark border-pastel-rose-dark scale-110'
-                          : 'bg-pastel-mint-dark border-pastel-mint-dark scale-110'
-                        : 'bg-transparent border-soft-border'
+                          ? 'bg-rose border-rose scale-110'
+                          : 'bg-indigo border-indigo scale-110'
+                        : 'bg-transparent border-slate-300'
                     }`}
                   />
                 ))}
               </div>
               {pinError && (
-                <p className="text-[11px] font-semibold text-pastel-rose-dark text-center bg-pastel-rose/50 px-3 py-1.5 rounded-xl border border-[#FCD5D9]">
+                <p className="text-[11px] font-semibold text-rose text-center bg-rose-soft/70 px-3 py-1.5 rounded-xl border border-rose-200">
                   {pinError}
                 </p>
               )}
               {!pinError && pinAttempts === 0 && (
-                <p className="text-[11px] text-soft-text-muted">Masukkan PIN 4 digit Anda</p>
+                <p className="text-[11px] text-slate-muted font-medium">Masukkan PIN 4 digit Anda</p>
               )}
             </div>
 
@@ -1764,7 +1744,7 @@ export default function App() {
                     key={d}
                     type="button"
                     onClick={() => handlePinKey(d)}
-                    className="h-13 py-3 rounded-2xl bg-[#F6F8FC] hover:bg-pastel-blue active:scale-95 text-soft-text-main font-bold text-base border border-soft-border transition-all shadow-xs"
+                    className="h-12 py-2.5 rounded-2xl bg-slate-readonly hover:bg-indigo-soft hover:text-indigo-dark active:scale-95 text-slate-text font-bold text-base border border-border transition-all shadow-2xs"
                   >
                     {d}
                   </button>
@@ -1772,14 +1752,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handlePinKey('0')}
-                  className="col-start-2 h-13 py-3 rounded-2xl bg-[#F6F8FC] hover:bg-pastel-blue active:scale-95 text-soft-text-main font-bold text-base border border-soft-border transition-all shadow-xs"
+                  className="col-start-2 h-12 py-2.5 rounded-2xl bg-slate-readonly hover:bg-indigo-soft hover:text-indigo-dark active:scale-95 text-slate-text font-bold text-base border border-border transition-all shadow-2xs"
                 >
                   0
                 </button>
                 <button
                   type="button"
                   onClick={handlePinBackspace}
-                  className="h-13 py-3 rounded-2xl bg-[#F6F8FC] hover:bg-pastel-rose/50 active:scale-95 text-soft-text-muted border border-soft-border transition-all shadow-xs flex items-center justify-center"
+                  className="h-12 py-2.5 rounded-2xl bg-slate-readonly hover:bg-rose-soft hover:text-rose active:scale-95 text-slate-muted border border-border transition-all shadow-2xs flex items-center justify-center"
                 >
                   <span className="material-symbols-outlined text-[20px]">backspace</span>
                 </button>
@@ -1788,21 +1768,21 @@ export default function App() {
 
             {/* Fallback jika lock out */}
             {pinAttempts >= 3 && (
-              <div className="text-center text-xs text-soft-text-muted">
+              <div className="text-center text-xs text-slate-muted">
                 <p>Hubungi <strong>Supervisor Harris</strong> atau <strong>APJ Fireli</strong> untuk membuka kembali akses akun ini.</p>
                 <button
                   type="button"
                   onClick={() => { setIsPinModalOpen(false); setPinInput(''); setPinError(''); setPinAttempts(0); }}
-                  className="mt-3 px-4 py-2 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] text-soft-text-main font-semibold text-xs transition border border-soft-border"
+                  className="mt-3 btn btn-soft btn-sm"
                 >
                   Tutup
                 </button>
               </div>
             )}
 
-            {/* Hint PIN (hanya tampil di development — hapus saat produksi) */}
-            <div className="bg-pastel-peach/30 border border-[#FBEAD4] rounded-2xl p-2.5 text-center">
-              <p className="text-[10px] text-pastel-peach-dark font-semibold">💡 Mode Demo — PIN: Fendi 1234 · Lutfi 2345 · Harris 3456 · Fireli 4567</p>
+            {/* Hint PIN demo */}
+            <div className="bg-indigo-soft/60 border border-indigo-200 rounded-2xl p-2.5 text-center">
+              <p className="text-[10px] text-indigo-dark font-semibold">💡 Mode Demo — PIN: Fendi 1234 · Lutfi 2345 · Harris 3456 · Fireli 4567</p>
             </div>
           </div>
         </div>
