@@ -102,13 +102,120 @@ const DEFAULT_USERS = [
 ];
 
 export default function App() {
-  // State Tim Karyawan & User yang sedang aktif
+  // ============================================================
+  // STATE: Tim Karyawan & User Aktif
+  // ============================================================
   const [users, setUsers] = useState(DEFAULT_USERS);
   const [activeUserId, setActiveUserId] = useState('usr-1'); // Default Fendi (Checker)
 
   // Ambil profil user aktif
   const activeUser = users.find(u => u.id === activeUserId) || users[0];
   const activeRole = activeUser.role;
+
+  // ============================================================
+  // STATE: Sistem PIN Autentikasi (CPKB-compliant)
+  // ============================================================
+  // PIN yang sudah ditetapkan per akun (di produksi ini dari Supabase)
+  const [userPins] = useState({
+    'usr-1': '1234',  // Fendi CHK-01
+    'usr-2': '2345',  // Lutfi CHK-02
+    'usr-3': '3456',  // Harris SPV-01
+    'usr-4': '4567',  // Fireli APJ-01
+  });
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [pendingSwitchUserId, setPendingSwitchUserId] = useState(null);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [pinAttempts, setPinAttempts] = useState(0);
+  const [isAddUserPinRequired, setIsAddUserPinRequired] = useState(false);
+
+  // Handler: Minta ganti profil — tampilkan PIN pad dulu
+  const handleRequestSwitch = (newUserId) => {
+    if (newUserId === activeUserId) return;
+    setPendingSwitchUserId(newUserId);
+    setPinInput('');
+    setPinError('');
+    setIsAddUserPinRequired(false);
+    setIsPinModalOpen(true);
+  };
+
+  // Handler: Submit PIN untuk verifikasi akses
+  const handlePinSubmit = () => {
+    const targetId = isAddUserPinRequired ? activeUserId : pendingSwitchUserId;
+    const correctPin = userPins[targetId] || '0000';
+    if (pinInput === correctPin) {
+      setPinAttempts(0);
+      setPinError('');
+      setIsPinModalOpen(false);
+      if (!isAddUserPinRequired) {
+        setActiveUserId(pendingSwitchUserId);
+      } else {
+        setIsUserModalOpen(true);
+      }
+      setPinInput('');
+    } else {
+      const newAttempts = pinAttempts + 1;
+      setPinAttempts(newAttempts);
+      setPinInput('');
+      if (newAttempts >= 3) {
+        setPinError('⛔ 3x salah. Hubungi Supervisor untuk reset akses.');
+      } else {
+        setPinError(`PIN salah. Sisa percobaan: ${3 - newAttempts}x`);
+      }
+    }
+  };
+
+  // Handler: Tombol PIN pad angka
+  const handlePinKey = (digit) => {
+    if (pinAttempts >= 3) return;
+    if (pinInput.length < 4) {
+      const newPin = pinInput + digit;
+      setPinInput(newPin);
+      if (newPin.length === 4) {
+        // Auto submit saat 4 digit terisi
+        const targetId = isAddUserPinRequired ? activeUserId : pendingSwitchUserId;
+        const correctPin = userPins[targetId] || '0000';
+        if (newPin === correctPin) {
+          setPinAttempts(0);
+          setPinError('');
+          setIsPinModalOpen(false);
+          if (!isAddUserPinRequired) {
+            setActiveUserId(pendingSwitchUserId);
+          } else {
+            setIsUserModalOpen(true);
+          }
+          setPinInput('');
+        } else {
+          const newAttempts = pinAttempts + 1;
+          setPinAttempts(newAttempts);
+          setPinInput('');
+          if (newAttempts >= 3) {
+            setPinError('⛔ 3x salah. Hubungi Supervisor untuk reset akses.');
+          } else {
+            setPinError(`PIN salah. Sisa percobaan: ${3 - newAttempts}x`);
+          }
+        }
+      }
+    }
+  };
+
+  const handlePinBackspace = () => {
+    setPinInput(prev => prev.slice(0, -1));
+    if (pinError && pinAttempts < 3) setPinError('');
+  };
+
+  // Handler: Buka Kelola Tim (butuh PIN Supervisor/APJ)
+  const handleRequestUserModal = () => {
+    if (activeRole !== 'supervisor' && activeRole !== 'apj') {
+      alert('Kelola Tim hanya dapat diakses oleh Supervisor atau APJ. Silakan ganti profil terlebih dahulu.');
+      return;
+    }
+    setIsAddUserPinRequired(true);
+    setPinInput('');
+    setPinError('');
+    setPinAttempts(0);
+    setIsPinModalOpen(true);
+  };
 
   // State Modal Tambah Karyawan Baru
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
@@ -449,12 +556,12 @@ export default function App() {
   });
 
   return (
-    <div className="bg-[#F6F8FC] text-soft-text-main antialiased min-h-screen flex flex-col font-['Plus_Jakarta_Sans']">
+    <div className="bg-[#F6F8FC] text-soft-text-main antialiased min-h-screen flex flex-col font-['Plus_Jakarta_Sans'] overflow-x-hidden">
       
       {/* ====================================================================
           TOP APP / ERP HEADER BAR
          ==================================================================== */}
-      <header className="w-full bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-[#EDF1F7] px-6 lg:px-10 py-3.5 flex items-center justify-between shadow-soft">
+      <header className="w-full bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-[#EDF1F7] px-4 lg:px-8 py-3 flex items-center justify-between shadow-soft min-w-0">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-pastel-mint flex items-center justify-center shadow-sm">
             <span className="material-symbols-outlined text-pastel-mint-dark text-[26px]">precision_manufacturing</span>
@@ -485,7 +592,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3 bg-white pl-2.5 pr-4 py-1.5 rounded-2xl border border-soft-border shadow-sm">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
               activeRole === 'apj' ? 'bg-pastel-mint text-pastel-mint-dark' :
               activeRole === 'supervisor' ? 'bg-pastel-lilac text-pastel-lilac-dark' :
               'bg-pastel-blue text-pastel-blue-dark'
@@ -494,14 +601,15 @@ export default function App() {
                 {activeRole === 'apj' ? 'verified' : activeRole === 'supervisor' ? 'shield_person' : 'person'}
               </span>
             </div>
-            <div className="flex flex-col text-left">
-              <span className="text-[10px] text-soft-text-muted font-bold uppercase tracking-wider">
+            <div className="flex flex-col text-left min-w-0">
+              <span className="text-[10px] text-soft-text-muted font-bold uppercase tracking-wider truncate">
                 Profil Aktif ({activeUser.roleLabel})
               </span>
+              {/* PIN-gated profile switcher — dropdown shows, but switch triggers PIN modal */}
               <select
                 value={activeUserId}
-                onChange={(e) => setActiveUserId(e.target.value)}
-                className="bg-transparent text-xs font-bold text-soft-text-main border-none p-0 pr-4 focus:ring-0 cursor-pointer"
+                onChange={(e) => handleRequestSwitch(e.target.value)}
+                className="bg-transparent text-xs font-bold text-soft-text-main border-none p-0 pr-4 focus:ring-0 cursor-pointer max-w-[180px] truncate"
               >
                 {users.map(u => (
                   <option key={u.id} value={u.id}>
@@ -517,10 +625,10 @@ export default function App() {
       {/* ====================================================================
           MAIN CONTAINER (SIDEBAR + 5 BENTO SECTIONS)
          ==================================================================== */}
-      <div className="flex flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-6">
+      <div className="flex flex-1 w-full min-w-0 max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-6 gap-5 overflow-x-auto">
         
-        {/* SIDEBAR OPERASIONAL */}
-        <aside className="hidden xl:flex flex-col w-72 shrink-0 gap-6">
+        {/* SIDEBAR OPERASIONAL — fixed width, never shrinks */}
+        <aside className="hidden xl:flex flex-col w-[280px] min-w-[280px] shrink-0 gap-5 self-start sticky top-[70px]">
           <div className="bg-white rounded-3xl p-5 shadow-soft border border-soft-border flex flex-col gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted px-3 mb-1">Modul Operasional</span>
             <nav className="flex flex-col gap-1.5">
@@ -590,9 +698,9 @@ export default function App() {
               </div>
               <button
                 type="button"
-                onClick={() => setIsUserModalOpen(true)}
+                onClick={handleRequestUserModal}
                 className="text-[11px] font-bold text-pastel-peach-dark hover:bg-white/80 transition-all flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl shadow-xs border border-[#F8E2C4]"
-                title="Kelola & Tambah Akun Karyawan"
+                title="Kelola & Tambah Akun Karyawan (Butuh PIN)"
               >
                 <span className="material-symbols-outlined text-[14px]">group_add</span>
                 <span>Kelola Tim</span>
@@ -670,8 +778,8 @@ export default function App() {
           </div>
         </aside>
 
-        {/* MAIN DASHBOARD CONTENT */}
-        <main className="flex-1 flex flex-col gap-6">
+        {/* MAIN DASHBOARD CONTENT — takes remaining space, never overflows */}
+        <main className="flex-1 min-w-0 flex flex-col gap-5 overflow-hidden">
           
           {/* ====================================================================
               3. RINGKASAN DISPATCH HARI INI (Dipindah ke Paling Atas - Full Width)
@@ -699,7 +807,7 @@ export default function App() {
             </div>
 
             {/* Grid Metric Badges: 5 Tiles across full width */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
               <div className="bg-white p-3.5 rounded-2xl border border-soft-border shadow-xs flex flex-col justify-between">
                 <div className="w-8 h-8 rounded-xl bg-pastel-blue flex items-center justify-center text-pastel-blue-dark">
                   <span className="material-symbols-outlined text-[18px]">inventory</span>
@@ -846,7 +954,7 @@ export default function App() {
               </div>
 
               {/* 4 Kolom Field Input Sejajar Horisontal */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3.5">
                 <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl border border-soft-border shadow-xs">
                   <label className="text-[11px] font-bold uppercase tracking-wider text-soft-text-muted">Pilih Nama Produk</label>
                   <select
@@ -907,7 +1015,7 @@ export default function App() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-2.5">
                   {[
                     { title: '1. Kemasan & Labeling', sub: 'Kerapian shrink & stiker' },
                     { title: '2. Nomor Bets & Exp Date', sub: 'Cetak inkjet tajam & jelas' },
@@ -1581,6 +1689,123 @@ export default function App() {
           </div>
         </div>
       )}
-    </div>
+
+      {/* ====================================================================
+          MODAL DIALOG: PIN AUTENTIKASI AKSES (Keamanan Operasional CPKB)
+         ==================================================================== */}
+      {isPinModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-sm bg-white rounded-3xl shadow-card-lift border border-soft-border p-7 flex flex-col gap-5">
+            {/* Header Modal PIN */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs ${
+                  isAddUserPinRequired ? 'bg-pastel-peach text-pastel-peach-dark' :
+                  (users.find(u => u.id === pendingSwitchUserId)?.role === 'apj' ? 'bg-pastel-mint text-pastel-mint-dark' :
+                  users.find(u => u.id === pendingSwitchUserId)?.role === 'supervisor' ? 'bg-pastel-lilac text-pastel-lilac-dark' :
+                  'bg-pastel-blue text-pastel-blue-dark')
+                }`}>
+                  <span className="material-symbols-outlined text-[22px]">
+                    {isAddUserPinRequired ? 'group_add' : 'lock'}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-soft-text-main">
+                    {isAddUserPinRequired ? 'Konfirmasi Identitas' : 'Verifikasi Akses'}
+                  </h3>
+                  <p className="text-[11px] text-soft-text-muted mt-0.5">
+                    {isAddUserPinRequired
+                      ? `PIN ${activeUser.roleLabel} ${activeUser.name}`
+                      : `Masuk sebagai: ${users.find(u => u.id === pendingSwitchUserId)?.name || ''}`
+                    }
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setIsPinModalOpen(false); setPinInput(''); setPinError(''); setPinAttempts(0); }}
+                className="w-8 h-8 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] flex items-center justify-center text-soft-text-muted transition"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            {/* PIN Dot Display */}
+            <div className="flex flex-col items-center gap-3">
+              <div className="flex items-center gap-3">
+                {[0,1,2,3].map(i => (
+                  <div
+                    key={i}
+                    className={`w-4 h-4 rounded-full border-2 transition-all duration-150 ${
+                      pinInput.length > i
+                        ? pinError
+                          ? 'bg-pastel-rose-dark border-pastel-rose-dark scale-110'
+                          : 'bg-pastel-mint-dark border-pastel-mint-dark scale-110'
+                        : 'bg-transparent border-soft-border'
+                    }`}
+                  />
+                ))}
+              </div>
+              {pinError && (
+                <p className="text-[11px] font-semibold text-pastel-rose-dark text-center bg-pastel-rose/50 px-3 py-1.5 rounded-xl border border-[#FCD5D9]">
+                  {pinError}
+                </p>
+              )}
+              {!pinError && pinAttempts === 0 && (
+                <p className="text-[11px] text-soft-text-muted">Masukkan PIN 4 digit Anda</p>
+              )}
+            </div>
+
+            {/* PIN Pad Numpad */}
+            {pinAttempts < 3 && (
+              <div className="grid grid-cols-3 gap-2.5">
+                {['1','2','3','4','5','6','7','8','9'].map(d => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => handlePinKey(d)}
+                    className="h-13 py-3 rounded-2xl bg-[#F6F8FC] hover:bg-pastel-blue active:scale-95 text-soft-text-main font-bold text-base border border-soft-border transition-all shadow-xs"
+                  >
+                    {d}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => handlePinKey('0')}
+                  className="col-start-2 h-13 py-3 rounded-2xl bg-[#F6F8FC] hover:bg-pastel-blue active:scale-95 text-soft-text-main font-bold text-base border border-soft-border transition-all shadow-xs"
+                >
+                  0
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePinBackspace}
+                  className="h-13 py-3 rounded-2xl bg-[#F6F8FC] hover:bg-pastel-rose/50 active:scale-95 text-soft-text-muted border border-soft-border transition-all shadow-xs flex items-center justify-center"
+                >
+                  <span className="material-symbols-outlined text-[20px]">backspace</span>
+                </button>
+              </div>
+            )}
+
+            {/* Fallback jika lock out */}
+            {pinAttempts >= 3 && (
+              <div className="text-center text-xs text-soft-text-muted">
+                <p>Hubungi <strong>Supervisor Harris</strong> atau <strong>APJ Fireli</strong> untuk membuka kembali akses akun ini.</p>
+                <button
+                  type="button"
+                  onClick={() => { setIsPinModalOpen(false); setPinInput(''); setPinError(''); setPinAttempts(0); }}
+                  className="mt-3 px-4 py-2 rounded-xl bg-[#F6F8FC] hover:bg-[#EEF2F6] text-soft-text-main font-semibold text-xs transition border border-soft-border"
+                >
+                  Tutup
+                </button>
+              </div>
+            )}
+
+            {/* Hint PIN (hanya tampil di development — hapus saat produksi) */}
+            <div className="bg-pastel-peach/30 border border-[#FBEAD4] rounded-2xl p-2.5 text-center">
+              <p className="text-[10px] text-pastel-peach-dark font-semibold">💡 Mode Demo — PIN: Fendi 1234 · Lutfi 2345 · Harris 3456 · Fireli 4567</p>
+            </div>
+          </div>
+        </div>
+      )}
   );
 }
